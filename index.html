@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>SNAQUE — chaque pomme a son pépin</title>
-<meta name="description" content="SNAQUE : un Snake survolté où chaque pomme a son pépin. Turbo, ronces, SNARNAQUES, BRUNCHITO, LINGO, le mode Mort aux SNARNAQUES… et un classement en ligne.">
-<meta property="og:title" content="SNAQUE — chaque pomme a son pépin">
+<title>Snaque — chaque pomme a son pépin</title>
+<meta name="description" content="Snaque : un Snake survolté où chaque pomme a son pépin. Turbo, ronces, SNARNAQUES, BRUNCHITO, LINGO, le mode Mort aux SNARNAQUES… et un classement en ligne.">
+<meta property="og:title" content="Snaque — chaque pomme a son pépin">
 <meta property="og:description" content="Un Snake survolté où chaque pomme a son pépin. Viens battre mon score.">
 <meta name="theme-color" content="#FFC857">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Caprasimo&family=Yellowtail&display=swap">
 <style>
 /* ==========================================================================
-   SNAQUE — habillage « étiquette de cagette » : autocollants crème cernés
+   Snaque — habillage « étiquette de cagette » : autocollants crème cernés
    d'encre prune, aplats francs, grand soleil rayonnant derrière le plateau.
    ========================================================================== */
 :root{font-synthesis:none;
@@ -240,7 +240,7 @@ body[data-state="menu"] #pad{visibility:hidden}
 .logo-word{display:flex;font-family:var(--display);font-weight:400;font-size:clamp(52px,16.5vw,118px);line-height:.95;--o:5px;white-space:nowrap}
 .logo-word>span{display:inline-block;position:relative;animation:letter .75s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--i)*75ms + 80ms)}
 /* La feuille fait l'accent aigu du É : pointe en bas à gauche, elle monte vers la droite. */
-/* La queue du Q de SNAQUE est une langue de serpent qui frétille. */
+/* La queue du Q de Snaque est une langue de serpent qui frétille. */
 .logo-word .q{z-index:2}
 .logo-word .tongue{position:absolute;left:60%;top:79%;width:.34em;height:.075em;background:#E8344E;border:3px solid var(--ink);border-radius:999px;transform-origin:0 50%;transform:rotate(40deg);animation:tongue 2.2s ease-in-out infinite}
 .logo-word .tongue::before,.logo-word .tongue::after{content:"";position:absolute;right:-.1em;top:50%;width:.14em;height:.06em;margin-top:-.03em;background:#E8344E;border:2.5px solid var(--ink);border-radius:999px;transform-origin:0 50%}
@@ -635,7 +635,7 @@ body.mode-duel #btnForfeit{display:inline-flex}
     <div class="corner">
       <button class="iconbtn" id="btnMute" aria-label="Couper ou remettre le son"><svg class="ic" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
     </div>
-    <h1 class="logo" aria-label="SNAQUE, chaque pomme a son pépin">
+    <h1 class="logo" aria-label="Snaque, chaque pomme a son pépin">
       <span class="logo-word ol" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">N</span><span style="--i:2">A</span><span class="q" style="--i:3">Q<i class="tongue"></i></span><span style="--i:4">U</span><span style="--i:5">E</span></span>
       <span class="ribbon" aria-hidden="true">Chaque pomme a son pépin</span>
     </h1>
@@ -800,7 +800,7 @@ body.mode-duel #btnForfeit{display:inline-flex}
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">SNAQUE </span><span id="verN">v1.2</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.2</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -823,11 +823,11 @@ body.mode-duel #btnForfeit{display:inline-flex}
   </defs>
 </svg>
 
-<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;font:700 18px sans-serif;z-index:99">SNAQUE a besoin de JavaScript pour fonctionner.</p></noscript>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;font:700 18px sans-serif;z-index:99">Snaque a besoin de JavaScript pour fonctionner.</p></noscript>
 
 <script>
 /* =====================================================================
-   SNAQUE — version 1.2
+   Snaque — version 1.2
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -4676,11 +4676,11 @@ async function shareScore() {
   const r = G.result;
   if (!r) return;
   const url = location.href.split('#')[0].split('?')[0];
-  const text = r.mode === 'sn' ? 'J’ai piégé ' + plural(r.apples, 'SNARNAQUE') + ' (' + fmt(r.score) + ' pts) à SNAQUE, mode Mort aux SNARNAQUES. Tu fais mieux ?'
-    : 'J’ai fait ' + fmt(r.score) + ' pts (' + plural(r.apples, 'pomme') + ') à SNAQUE. Tu fais mieux ?';
+  const text = r.mode === 'sn' ? 'J’ai piégé ' + plural(r.apples, 'SNARNAQUE') + ' (' + fmt(r.score) + ' pts) à Snaque, mode Mort aux SNARNAQUES. Tu fais mieux ?'
+    : 'J’ai fait ' + fmt(r.score) + ' pts (' + plural(r.apples, 'pomme') + ') à Snaque. Tu fais mieux ?';
   const label = $('btnShare').querySelector('span');
   try {
-    if (navigator.share) { await navigator.share({ title: 'SNAQUE', text, url }); return; }
+    if (navigator.share) { await navigator.share({ title: 'Snaque', text, url }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   try {
     await navigator.clipboard.writeText(text + ' ' + url);
@@ -4899,7 +4899,7 @@ function renderProfile() {
   $('setHaptic').checked = Save.set.haptic;
   $('setPad').checked = Save.set.pad;
   $('setCalm').checked = Save.set.calm;
-  $('footNote').textContent = 'SNAQUE v' + VERSION + ' · ' + fmt(Save.st.apples || 0) + ' pommes croquées · classement ' + (LB.kind === 'local' ? 'local' : 'en ligne');
+  $('footNote').textContent = 'Snaque v' + VERSION + ' · ' + fmt(Save.st.apples || 0) + ' pommes croquées · classement ' + (LB.kind === 'local' ? 'local' : 'en ligne');
 }
 function applySettings() {
   document.body.classList.toggle('pad-on', !!Save.set.pad);
@@ -5490,7 +5490,7 @@ const LB = (() => {
     if (/^sb_secret_/i.test(key)) return true;
     try { return /^eyJ/.test(key) && JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'; } catch (e) { return false; }
   })();
-  if (secretKey) console.error('SNAQUE : DB_KEY contient une clé SECRÈTE. Retire-la tout de suite de ce fichier, régénère-la dans Supabase, et mets à la place la clé publique (« publishable » ou « anon »).');
+  if (secretKey) console.error('Snaque : DB_KEY contient une clé SECRÈTE. Retire-la tout de suite de ce fichier, régénère-la dans Supabase, et mets à la place la clé publique (« publishable » ou « anon »).');
   const kind = secretKey ? 'local'
     : /firebaseio\.com|firebasedatabase\.app/i.test(url) ? 'firebase'
     : (/^https:\/\/[^/]+/i.test(url) && key.length > 20) ? 'supabase' : 'local';
@@ -5511,7 +5511,7 @@ const LB = (() => {
     S.code = (e && e.status) || 0;
     if (!S.warned && (S.code === 400 || S.code === 401 || S.code === 403 || S.code === 404)) {
       S.warned = true;
-      console.warn('SNAQUE : la base de données répond ' + S.code + '. ' + (kind === 'supabase'
+      console.warn('Snaque : la base de données répond ' + S.code + '. ' + (kind === 'supabase'
         ? 'Vérifie DB_URL et DB_KEY en haut du fichier, et relance le script supabase.sql de la version ' + VERSION + '.'
         : 'Vérifie DB_URL et les règles de la Realtime Database (lecture et écriture ouvertes sous /pepin).'));
     }
@@ -5828,7 +5828,7 @@ function resize() {
   V.layer = getLayer(V.theme);
   fitLogo();
 }
-/* Le logo SNAQUE tient toujours dans la largeur, quelle que soit la police. */
+/* Le logo Snaque tient toujours dans la largeur, quelle que soit la police. */
 function fitLogo() {
   const lw = document.querySelector('.logo-word');
   if (!lw) return;
@@ -6038,6 +6038,64 @@ boot();
 
 })();
 
+</script>
+<!-- Plein écran : bouton en haut à droite, touche F5 sur PC -->
+<button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran (F5)">⛶</button>
+<style>
+#fsBtn{position:fixed;top:10px;right:10px;z-index:9999;
+  font-size:22px;line-height:1;padding:6px 10px;border:none;border-radius:8px;
+  background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
+#fsBtn:hover{background:rgba(0,0,0,.7)}
+</style>
+<script>
+(function () {
+  var btn = document.getElementById('fsBtn');
+  var root = document.documentElement;
+  var req = root.requestFullscreen || root.webkitRequestFullscreen;
+  // Bouton caché si le navigateur ne gère pas le plein écran (iPhone) ou si le jeu est lancé depuis l'écran d'accueil
+  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
+    btn.style.display = 'none';
+  }
+  function toggle() {
+    if (!req) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      var p = req.call(root);
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+  // Si un élément du jeu occupe déjà le coin, le bouton se place juste en dessous
+  function place() {
+    if (btn.style.display === 'none') return;
+    btn.style.top = '10px';
+    var r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, low = 0;
+    [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3],
+     [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].forEach(function (pt) {
+      document.elementsFromPoint(pt[0], pt[1]).forEach(function (el) {
+        if (el === btn || el === document.body || el === document.documentElement || el.tagName === 'CANVAS') return;
+        var b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        if (b.width * b.height > vw * vh * 0.3 || b.height > vh / 4 || cs.visibility === 'hidden' || +cs.opacity === 0) return;
+        if (!el.textContent.trim() && !el.querySelector('svg,img') && el.tagName !== 'svg' && el.tagName !== 'IMG' && cs.backgroundColor === 'rgba(0, 0, 0, 0)') return;
+        if (b.bottom > low) low = b.bottom;
+      });
+    });
+    if (low && low < vh / 4) btn.style.top = Math.ceil(low) + 6 + 'px';
+  }
+  addEventListener('load', place);
+  addEventListener('resize', place);
+  setInterval(place, 1500);
+  place();
+  btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); btn.blur(); });
+  // Sur PC : F5 bascule le plein écran (Ctrl+R recharge toujours la page)
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'F5' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
