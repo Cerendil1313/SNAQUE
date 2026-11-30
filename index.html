@@ -634,6 +634,7 @@ body.mode-duel #btnForfeit{display:inline-flex}
   <section id="menu" aria-label="Accueil">
     <div class="corner">
       <button class="iconbtn" id="btnMute" aria-label="Couper ou remettre le son"><svg class="ic" viewBox="0 0 24 24"><use href="#i-sound"/></svg></button>
+      <button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="ic fs-o" viewBox="0 0 24 24"><use href="#i-fs"/></svg><svg class="ic fs-x" viewBox="0 0 24 24"><use href="#i-fsx"/></svg></button>
     </div>
     <h1 class="logo" aria-label="Snaque, chaque pomme a son pépin">
       <span class="logo-word ol" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">N</span><span style="--i:2">A</span><span class="q" style="--i:3">Q<i class="tongue"></i></span><span style="--i:4">U</span><span style="--i:5">E</span></span>
@@ -813,7 +814,9 @@ body.mode-duel #btnForfeit{display:inline-flex}
     <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500l4-4 4 4M5 12.500V20h14v-7.500"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.700 7.700 0 0 1 0 11"/></symbol>
-    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+    <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-fsx" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
     <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M5 4.500v4.300h4.300"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
@@ -6039,62 +6042,70 @@ boot();
 })();
 
 </script>
-<!-- Plein écran : bouton en haut à droite, touche F5 sur PC -->
-<button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran (F5)">⛶</button>
+<!-- Boutons communs : plein écran (F11 sur PC) et son -->
 <style>
-#fsBtn{position:fixed;top:10px;right:10px;z-index:9999;
-  font-size:22px;line-height:1;padding:6px 10px;border:none;border-radius:8px;
-  background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
-#fsBtn:hover{background:rgba(0,0,0,.7)}
+html.no-fs .fs-btn{display:none!important}
+html:not(.is-fs) .fs-btn .fs-x,html.is-fs .fs-btn .fs-o{display:none}
+html.snd-off .snd-btn .snd-o,html:not(.snd-off) .snd-btn .snd-x{display:none}
 </style>
 <script>
 (function () {
-  var btn = document.getElementById('fsBtn');
   var root = document.documentElement;
   var req = root.requestFullscreen || root.webkitRequestFullscreen;
-  // Bouton caché si le navigateur ne gère pas le plein écran (iPhone) ou si le jeu est lancé depuis l'écran d'accueil
-  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
-    btn.style.display = 'none';
-  }
+  // Plein écran indisponible (iPhone) ou jeu lancé depuis l'écran d'accueil : bouton caché
+  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) root.classList.add('no-fs');
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function toggle() {
     if (!req) return;
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    } else {
-      var p = req.call(root);
-      if (p && p.catch) p.catch(function () {});
-    }
+    if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { var p = req.call(root); if (p && p.catch) p.catch(function () {}); }
   }
-  // Si un élément du jeu occupe déjà le coin, le bouton se place juste en dessous
-  function place() {
-    if (btn.style.display === 'none') return;
-    btn.style.top = '10px';
-    var r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, low = 0;
-    [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3],
-     [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].forEach(function (pt) {
-      document.elementsFromPoint(pt[0], pt[1]).forEach(function (el) {
-        if (el === btn || el === document.body || el === document.documentElement || el.tagName === 'CANVAS') return;
-        var b = el.getBoundingClientRect(), cs = getComputedStyle(el);
-        if (b.width * b.height > vw * vh * 0.3 || b.height > vh / 4 || cs.visibility === 'hidden' || +cs.opacity === 0) return;
-        if (!el.textContent.trim() && !el.querySelector('svg,img') && el.tagName !== 'svg' && el.tagName !== 'IMG' && cs.backgroundColor === 'rgba(0, 0, 0, 0)') return;
-        if (b.bottom > low) low = b.bottom;
-      });
+  function sync() {
+    var on = isFs();
+    root.classList.toggle('is-fs', on);
+    document.querySelectorAll('.fs-btn').forEach(function (b) {
+      b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      b.title = on ? 'Quitter le plein écran (F11)' : 'Plein écran (F11)';
     });
-    if (low && low < vh / 4) btn.style.top = Math.ceil(low) + 6 + 'px';
   }
-  addEventListener('load', place);
-  addEventListener('resize', place);
-  setInterval(place, 1500);
-  place();
-  btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); btn.blur(); });
-  // Sur PC : F5 bascule le plein écran (Ctrl+R recharge toujours la page)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fs-btn');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation(); toggle(); b.blur();
+  }, true);
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  // Sur PC : F11 passe le jeu en plein écran (et en sort)
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'F5' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggle();
+    if (e.key === 'F11' && req && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault(); e.stopPropagation(); toggle();
     }
   }, true);
+  sync();
+
+  // Bouton son « simple » (jeux qui n'ont pas encore de sons) : réglage mémorisé dans le navigateur
+  var KEY = 'jeux-son';
+  function sndOn() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function sndSync() {
+    var btns = document.querySelectorAll('.snd-btn[data-kit]');
+    if (!btns.length) return;
+    var on = sndOn();
+    root.classList.toggle('snd-off', !on);
+    window.JEU_SON = on;
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+      b.title = on ? 'Son activé' : 'Son coupé';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.snd-btn[data-kit]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try { localStorage.setItem(KEY, sndOn() ? 'off' : 'on'); } catch (err) {}
+    sndSync(); b.blur();
+  }, true);
+  sndSync();
 })();
 </script>
 </body>
