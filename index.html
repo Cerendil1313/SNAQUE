@@ -273,7 +273,8 @@ body[data-state="menu"] #pad{visibility:hidden}
 #lb,#codex,#settings{z-index:30}
 .panel{position:relative;width:min(440px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--cream);border:3.5px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);
   padding:20px 16px 18px;animation:pop .34s cubic-bezier(.2,1.5,.4,1) both;touch-action:pan-y;scrollbar-width:thin}
-.panel::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(42,27,61,.3);border-radius:20px;pointer-events:none}
+/* Le pointillé intérieur suit le cadre, même quand le panneau défile (un ::before défilait avec le contenu). */
+.panel{outline:1.5px dashed rgba(42,27,61,.3);outline-offset:-9.5px}
 .panel h2{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05;text-align:center}
 .panel h3{font-family:var(--display);font-weight:400;font-size:19px;margin:16px 0 8px;text-align:center}
 .panel .sub{font-family:var(--script);font-size:21px;line-height:1.1;text-align:center;color:var(--red);margin:0 0 10px}
@@ -461,6 +462,63 @@ body.mode-duel .hud-sub{flex:none}
 @media (max-width:520px){#mancheName .rd .w{display:none}}
 .rival.behind{background:#FFC9C2}
 body.mode-duel #btnPause{visibility:hidden}
+.end-rounds b.t{font-size:.78em;opacity:.65}
+/* Cosmétiques (profil) */
+.cos-sub{font-size:12px;font-weight:700;opacity:.75;margin:-4px 0 8px}
+.cos{display:flex;flex-direction:column;gap:7px;padding-bottom:16px;text-align:left}
+.cos-slot{font-family:var(--display);font-weight:400;font-size:14px;margin:6px 2px 0;letter-spacing:.02em}
+.cos-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:6px 10px 6px 6px;border:2.5px solid var(--ink);border-radius:18px;background:var(--white);box-shadow:0 3px 0 var(--ink);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cos-card:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.cos-card.on{outline:3.5px solid var(--red);outline-offset:2px;background:#FFF6DA}
+.cos-card.locked{background:#EFE8DA;cursor:not-allowed}
+.cos-card.locked .cos-cv{filter:grayscale(1) brightness(1.08);opacity:.5}
+.cos-card.no{animation:shakeX .3s}
+.cos-cv{width:58px;height:58px;border-radius:13px;background:radial-gradient(circle at 50% 45%,#D9F3B5,#A9DC6B);display:block}
+.cos-txt{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cos-txt b{font-weight:800;font-size:13.5px}
+.cos-txt small{font-size:11px;font-weight:600;opacity:.8}
+.cos-lv{font-style:normal;font-size:11px;letter-spacing:-.05em;color:#E3A008;-webkit-text-stroke:.4px var(--ink)}
+.cos-lv.lv3{color:#FF6FAE}
+.cos-new{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--red);color:#fff;padding:2px 6px 1px;border-radius:999px;vertical-align:2px}
+.cos-bar{display:block;height:6px;border-radius:999px;background:rgba(42,27,61,.14);overflow:hidden;margin-top:3px}
+.cos-bar i{display:block;height:100%;background:var(--leaf);border-radius:999px}
+.cos-n{font-weight:800!important;opacity:.65!important}
+.cos-st{font-family:var(--display);font-size:12.5px;padding:5px 10px 6px;border-radius:999px;background:var(--ink);color:var(--cream);white-space:nowrap}
+.cos-card.on .cos-st{background:var(--red)}
+.cos-card.locked .cos-st{background:none;padding:0 2px}
+.cos-st svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;opacity:.55;display:block}
+/* Fin de partie : nouveau cosmétique */
+.over-cos{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px}
+.over-cos[hidden]{display:none}
+.cos-win{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 8px 6px 6px;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(100deg,#FFF3B0,#FFE0F0);box-shadow:0 3px 0 var(--ink);text-align:left;animation:cosPop .5s cubic-bezier(.2,1.6,.4,1) both .35s}
+.cos-win canvas{width:46px;height:46px;border-radius:11px;background:radial-gradient(circle at 50% 45%,#D9F3B5,#A9DC6B)}
+.cos-win span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.cos-win b{font-family:var(--display);font-weight:400;font-size:15px}
+.cos-win small{font-size:11.5px;font-weight:700;opacity:.8}
+.cos-win .btn{padding:8px 12px}
+@keyframes cosPop{from{transform:scale(.6);opacity:0}}
+#btnProfile{position:relative}
+/* Le tableau des scores du 1v1, sous le multiplicateur */
+.vsb{display:none}
+body.mode-duel .vsb{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px;
+  width:min(100%,340px);margin-top:-2px;padding:4px 10px 5px;border:2.5px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 3px 0 var(--ink)}
+.vsb-p{min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1;transition:opacity .3s}
+.vsb-p.me{align-items:flex-end}
+.vsb-p.op{align-items:flex-start}
+.vsb-p>b{max-width:100%;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsb-p.op>b{color:#5B3CC4}
+.vsb-p>span{display:flex;align-items:center;gap:6px}
+.vsb-p i{display:flex;align-items:center;gap:2px;font-style:normal;font-weight:800;font-size:12px}
+.vsb-p i svg{width:13px;height:13px;fill:var(--red);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.vsb-p em{font-style:normal}
+.vsb-p strong{font-family:var(--display);font-weight:400;font-size:17px;line-height:1;padding:1px 6px 2px;border-radius:999px;border:2px solid transparent;transition:background .2s}
+.vsb.me-lead .me strong,.vsb.op-lead .op strong{background:var(--gold);border-color:var(--ink)}
+.vsb.me-ko .me,.vsb.op-ko .op{opacity:.45}
+.vsb-mid{display:flex;flex-direction:column;align-items:center;line-height:1}
+.vsb-mid b{font-family:var(--display);font-weight:400;font-size:13px;padding:4px 6px 5px;border-radius:999px;background:var(--ink);color:var(--cream)}
+.vsb-mid small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;white-space:nowrap}
+.vsb.op-ko:not(.me-ko) .vsb-mid b{background:var(--red)}
+.vsb.op-ko.me-lead:not(.me-ko) .vsb-mid b{background:var(--leaf)}
 .rib.duelrib{--c1:#C4AEFF;--c2:#A98BFF}.rib.duelrib .rib-sub{background:#5B3CC4}
 .duel-panel{width:min(460px,100%)}
 .du-card{display:flex;align-items:center;gap:12px;padding:11px 14px 12px;margin:6px 0 4px;border:3px solid var(--ink);border-radius:22px;background:var(--white);box-shadow:0 5px 0 var(--ink);position:relative;overflow:hidden;text-align:left}
@@ -608,6 +666,11 @@ body.mode-duel #btnPause{visibility:hidden}
       <div class="clover off" id="clover" title="Trèfle : il te sauve une fois"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.500V21" fill="none" stroke="#2A1B3D" stroke-width="2.400" stroke-linecap="round"/><g fill="#4FB83C" stroke="#2A1B3D" stroke-width="2" stroke-linejoin="round"><circle cx="8" cy="7.500" r="4"/><circle cx="16" cy="7.500" r="4"/><circle cx="8" cy="14.500" r="4"/><circle cx="16" cy="14.500" r="4"/></g><circle cx="12" cy="11" r="2.600" fill="#4FB83C"/></svg></div>
       <button class="iconbtn" id="btnPause" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
     </div>
+    <div class="vsb" id="vsb" aria-label="Score du 1v1">
+      <div class="vsb-p me"><b id="vsbMeName">Toi</b><span><i title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbMeAp">0</em></i><strong id="vsbMePts" title="Points">0</strong></span></div>
+      <div class="vsb-mid" id="vsbMid"><b>VS</b></div>
+      <div class="vsb-p op"><b id="vsbOpName">Adversaire</b><span><strong id="vsbOpPts" title="Points">0</strong><i title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbOpAp">0</em></i></span></div>
+    </div>
     <div class="hud-row2">
       <div class="hud-sub"><span class="pips" id="pips" title="Pommes avant la prochaine manche"></span><span id="mancheName">Manche 1</span></div>
       <div class="rival" id="rival" hidden><b id="rivalRank"></b><span id="rivalText"></span></div>
@@ -668,7 +731,7 @@ body.mode-duel #btnPause{visibility:hidden}
         <button class="btn small" id="btnLb"><svg class="ic" viewBox="0 0 24 24"><use href="#i-trophy"/></svg>Classement</button>
         <button class="btn small" id="btnStats"><svg class="ic" viewBox="0 0 24 24"><use href="#i-chart"/></svg>Stats</button>
         <button class="btn small" id="btnCodex"><svg class="ic" viewBox="0 0 24 24"><use href="#i-apple"/></svg>Pommes</button>
-        <button class="btn small" id="btnProfile"><svg class="ic" viewBox="0 0 24 24"><use href="#i-user"/></svg>Profil</button>
+        <button class="btn small" id="btnProfile"><svg class="ic" viewBox="0 0 24 24"><use href="#i-user"/></svg>Profil<i class="dot" id="profDot" hidden>!</i></button>
       </div>
       <button class="podium" id="podium" aria-label="Ouvrir le classement">
         <div class="podium-h"><span>Podium</span><i id="podiumStatus">local</i></div>
@@ -705,6 +768,7 @@ body.mode-duel #btnPause{visibility:hidden}
       <div class="chips" id="overChips"></div>
       <p class="over-rank" id="overRank"></p>
       <p class="over-place" id="overPlace" hidden></p>
+      <div class="over-cos" id="overCos" hidden></div>
       <form class="name-form" id="nameForm" hidden novalidate>
         <label for="pseudo">Ton pseudo pour entrer au classement</label>
         <div class="name-row">
@@ -818,6 +882,9 @@ body.mode-duel #btnPause{visibility:hidden}
       <div class="stats" id="profStats"></div>
       <h3>Peau du serpent</h3>
       <div class="skins" id="skins"></div>
+      <h3>Cosmétiques</h3>
+      <p class="cos-sub">Gagnés en réussissant des succès. Touche un accessoire pour le porter.</p>
+      <div class="cos" id="cos"></div>
       <h3>Réglages</h3>
       <label class="opt"><span>Sons</span><input type="checkbox" class="switch" id="setSound"></label>
       <label class="opt"><span>Vibrations<small>sur les téléphones compatibles</small></span><input type="checkbox" class="switch" id="setHaptic"></label>
@@ -828,7 +895,7 @@ body.mode-duel #btnPause{visibility:hidden}
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.2.2</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -857,7 +924,7 @@ body.mode-duel #btnPause{visibility:hidden}
 
 <script>
 /* =====================================================================
-   Snaque — version 1.2.2
+   Snaque — version 1.3
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -879,7 +946,7 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.2.2';
+const VERSION = '1.3';
 const COLS = 17, ROWS = 15;
 const T = {
   TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
@@ -2239,7 +2306,7 @@ function update(dt) {
     if (G.state !== 'play') return;
     G.acc += dt;
     let guard = 0;
-    while (G.state === 'play' && G.acc >= interval() && guard++ < 4) { G.acc -= interval(); step(); if (G.rec) recStep(G.playMs); }
+    while (G.state === 'play' && G.acc >= interval() && guard++ < 4) { G.acc -= interval(); step(); if (G.rec) recStep(G.playMs - Math.max(0, G.acc)); }   /* l'heure exacte du pas, sans l'arrondi à l'image (un demi-tour peut rendre acc négatif) */
   } else if (st === 'loop') {
     const L = G.loopFx;
     L.t += dt;
@@ -2287,10 +2354,10 @@ function turn(name) {
    n-ième pomme, le n-ième calcul, les rochers de la manche…). Chacun
    enregistre son trajet et l'envoie à l'autre environ 5 fois par seconde ;
    l'autre le voit en fantôme, avec un léger différé. Règles du classique :
-   le dernier en vie gagne.
+   aux points : quand l'un meurt, l'autre doit dépasser son score.
    ===================================================================== */
 const LIVE_DELAY = 380;   /* retard d'affichage du fantôme quand il n'arrive que par la base */
-const RT_DELAY = 70;      /* … et quand il arrive par le canal direct (Realtime), complété par la prédiction */
+const RT_DELAY = 100;     /* … et quand il arrive par le canal direct (Realtime), complété par la prédiction */
 const RT_PRED = 3;        /* au plus 3 cases prédites devant le dernier pas reçu */
 
 /* Un tirage au sort propre à chaque décision du round, identique chez les deux joueurs. */
@@ -2361,6 +2428,7 @@ function duelSetup(opt) {
   R = { kind: dr('kind', 0), pos: dr('pos', 0), misc: dr('misc', 0) };
   G.rec = recNew();
   G.ghost = null;
+  G.rockSeen = new Map();   /* les rochers vus sur mon plateau (case → forme), pour leurs fantômes */
   G.live = opt.live || null;
   G.vsGhost = true;
   G.oppName = opt.oppName || '';
@@ -2371,12 +2439,26 @@ function duelSetup(opt) {
    « v1| », puis à chaque pas : 2 caractères de durée (base 36, en ms) + colonne + ligne.
    « ! » : le serpent s'est retourné (pomme bleue). « ~xx » : sa nouvelle longueur.
    « #ddxx » : coup de pioche entre deux pas (durée, puis longueur restante).
+   « {Kdd…} » : un événement (durée, puis données) : A pommes mangées, T trèfle utilisé,
+   I invincibilité (durée restante, « * » si c'est le trèfle), R rochers présents (cases). 
    Puis « | » + les changements de score « temps,score » séparés par « ; »,
    « | » + la durée tenue, « | » + la fin (M : mort, T : temps écoulé). */
 const b36 = (n, w) => { let s = Math.max(0, Math.round(n)).toString(36); while (s.length < (w || 1)) s = '0' + s; return s; };
 /* r.s : le même trajet en une seule chaîne, pour l'envoyer par morceaux sans tout recoller.
    r.turn : un virage (ou un demi-tour, un coup de pioche) attend d'être envoyé tout de suite. */
-function recNew() { return { out: ['v1|'], s: 'v1|', t: 0, len: G.snake.length, moves: G.moves, revs: G.revs, sc: [], turn: false, px: null, py: 0, dx: 0, dy: 0 }; }
+function recNew() { return { out: ['v1|'], s: 'v1|', t: 0, len: G.snake.length, moves: G.moves, revs: G.revs, sc: [], turn: false, px: null, py: 0, dx: 0, dy: 0,
+  ap: G.apples, cl: 0, inv: 0, rk: '' }; }
+/* La liste des rochers posés, en cases (2 caractères chacune) ; on retient aussi tous ceux qu'on a vus. */
+function rockSig() {
+  let s = '';
+  for (const r of G.rocks) if (r.state === 'solid' && !r.crumbleAt) { s += r.x.toString(36) + r.y.toString(36); if (G.rockSeen) G.rockSeen.set(KEY(r.x, r.y), r.seed); }
+  return s;
+}
+function recEvent(r, k, v, at) {
+  const dt = Math.min(1295, Math.max(0, Math.round(at - r.t)));
+  r.t += dt;
+  recPush(r, '{' + k + b36(dt, 2) + v + '}');
+}
 function recPush(r, tok) { r.out.push(tok); r.s += tok; }
 function recStep(at) {
   const r = G.rec;
@@ -2395,6 +2477,13 @@ function recStep(at) {
   }
   if (G.revs !== r.revs) { recPush(r, '!'); r.revs = G.revs; r.turn = true; }
   if (G.snake.length !== r.len) { r.len = G.snake.length; recPush(r, '~' + b36(Math.min(1295, r.len), 2)); }
+  if (G.apples !== r.ap) { r.ap = G.apples; recEvent(r, 'A', b36(r.ap), at); }
+  const cl = G.run ? G.run.clover : 0;
+  if (cl !== r.cl) { r.cl = cl; recEvent(r, 'T', '', at); r.turn = true; }
+  if (G.inv > r.inv + 60) { recEvent(r, 'I', b36(G.inv) + (G.invClover ? '*' : ''), at); r.turn = true; }
+  r.inv = G.inv;
+  const rk = rockSig();
+  if (rk !== r.rk) { r.rk = rk; recEvent(r, 'R', rk, at); }
 }
 function recCut() {
   const r = G.rec, dt = Math.min(1295, Math.max(0, Math.round(G.playMs - r.t)));
@@ -2418,6 +2507,16 @@ function parseTokens(g, s, i) {
     if (ch === '!') { g.steps.push({ rev: 1 }); i++; continue; }
     if (ch === '~') { if (i + 3 > s.length) break; g.steps.push({ len: parseInt(s.substr(i + 1, 2), 36) || 1 }); i += 3; continue; }
     if (ch === '#') { if (i + 5 > s.length) break; g.tt += parseInt(s.substr(i + 1, 2), 36) || 0; g.steps.push({ t: g.tt, cut: parseInt(s.substr(i + 3, 2), 36) || 2 }); i += 5; continue; }
+    if (ch === '{') {
+      const j = s.indexOf('}', i);
+      if (j < 0) break;
+      const k = s[i + 1], v = s.slice(i + 4, j);
+      g.tt += parseInt(s.substr(i + 2, 2), 36) || 0;
+      if (k === 'A') g.apples = parseInt(v, 36) || 0;
+      else g.steps.push({ t: g.tt, ev: k, v });
+      i = j + 1;
+      continue;
+    }
     if (i + 4 > s.length) break;
     const dt = parseInt(s.substr(i, 2), 36), x = parseInt(s[i + 2], 36), y = parseInt(s[i + 3], 36);
     if (!(dt >= 0) || !(x >= 0) || !(y >= 0)) return s.length;
@@ -2439,7 +2538,8 @@ function ghostParse(str) {
 }
 function ghostInit(g) {
   const r = Math.floor(ROWS / 2), body = [{ x: 4, y: r }, { x: 3, y: r }, { x: 2, y: r }, { x: 1, y: r }];
-  return { g, i: 0, body, prev: cp(body), t0: 0, t1: g.steps.length && g.steps[0].t !== undefined ? g.steps[0].t : 1, score: 0, si: 0, fade: 0, poof: false };
+  return { g, i: 0, body, prev: cp(body), t0: 0, t1: g.steps.length && g.steps[0].t !== undefined ? g.steps[0].t : 1, score: 0, si: 0, fade: 0, poof: false,
+    rocks: null, fx: [], invUntil: 0, invClover: false };
 }
 /* Le fantôme rejoue tous les pas faits avant l'instant t (le temps de jeu du round). */
 function ghostUpdate(gh, t) {
@@ -2449,6 +2549,7 @@ function ghostUpdate(gh, t) {
     const s = st[gh.i];
     if (s.t === undefined) { gh.i++; continue; }
     if (s.t > t) break;
+    if (s.ev) { ghostEvent(gh, s); gh.i++; continue; }
     if (s.cut !== undefined) { gh.body = gh.body.slice(0, s.cut); gh.prev = gh.prev.slice(0, s.cut); gh.i++; continue; }
     let j = gh.i + 1, len = null, rev = false;
     while (j < st.length && st[j].t === undefined) { if (st[j].rev) rev = true; else len = st[j].len; j++; }
@@ -2464,12 +2565,29 @@ function ghostUpdate(gh, t) {
     gh.body = body;
     gh.t0 = s.t;
     gh.i = j;
-    let k = j;
-    while (k < st.length && (st[k].t === undefined || st[k].cut !== undefined)) k++;
-    gh.t1 = k < st.length ? st[k].t : s.t + 120;
   }
+  /* L'heure du pas suivant, s'il est déjà arrivé ; sinon on suppose qu'il viendra à la vitesse de
+     l'adversaire. Recalculé à chaque fois : un pas reçu en retard ne fait plus sauter le fantôme. */
+  let k = gh.i;
+  while (k < st.length && (st[k].t === undefined || st[k].cut !== undefined || st[k].ev)) k++;
+  gh.t1 = k < st.length ? st[k].t : gh.t0 + (gh.iv || 120);
   while (gh.si < gh.g.sc.length && gh.g.sc[gh.si][0] <= t) { gh.score = gh.g.sc[gh.si][1]; gh.si++; }
   gh.done = t >= gh.g.ms && gh.i >= st.length;
+}
+/* Les événements de l'adversaire, au moment où son fantôme les vit. */
+function ghostEvent(gh, s) {
+  if (s.ev === 'T') {
+    gh.nClover = (gh.nClover || 0) + 1;
+    gh.fx = (gh.fx || []).filter(f => NOW - f.at < 1500);
+    gh.fx.push({ k: 'clover', at: NOW, x: gh.body[0].x, y: gh.body[0].y });
+  } else if (s.ev === 'I') {
+    gh.invUntil = s.t + (parseInt(s.v, 36) || 0);   /* parseInt s'arrête au « * » */
+    gh.invClover = s.v.endsWith('*');
+  } else if (s.ev === 'R') {
+    const set = new Set();
+    for (let i = 0; i + 1 < s.v.length; i += 2) set.add(KEY(parseInt(s.v[i], 36), parseInt(s.v[i + 1], 36)));
+    gh.rocks = set;
+  }
 }
 const ghostFrac = (gh, t) => clamp((t - gh.t0) / Math.max(1, gh.t1 - gh.t0), 0, 1);
 
@@ -2494,15 +2612,35 @@ function liveGhost() {
   liveSend();
   const gh = G.ghost;
   if (!gh) return;
-  const st = gh.g.steps, now = performance.now(), fast = liveFast();
+  /* L'heure de l'image (celle du rafraîchissement de l'écran), comme pour le serpent du joueur :
+     un mouvement calé sur l'image est régulier, même quand le téléphone traîne un peu. */
+  const st = gh.g.steps, now = NOW, fast = liveFast();
+  /* Horloge de lecture lissée : elle avance au rythme du jeu adverse et rattrape doucement l'heure
+     estimée de l'adversaire, au lieu de sauter à chaque message. */
+  let target = L.oppMs + (L.oppHold ? 0 : (now - L.oppAt) * (L.oppRate || 1)) - (fast ? RT_DELAY : LIVE_DELAY);
+  if (L.oppDead !== null) target = Math.max(target, L.oppDead + 60);   /* il est mort : on joue la fin jusqu'au bout */
+  const dt = Math.min(1000, now - (L.pcAt || now)), err = target - (L.pc || 0);
+  L.pcAt = now;
+  if (L.pc === undefined || Math.abs(err) > 700) L.pc = Math.max(L.pc || 0, target);
+  else if (L.oppHold && L.oppDead === null) L.pc += clamp(err, 0, dt);   /* il calcule : on le rejoint, puis on attend */
+  else {
+    /* Vitesse constante (celle du jeu adverse), corrigée tout doucement : un écart de quelques
+       dizaines de millisecondes (le réseau) ne change rien, pour que le fantôme ne « respire » pas. */
+    const e = Math.abs(err) < 30 ? 0 : err - Math.sign(err) * 30;
+    L.pc += dt * (L.oppDead !== null ? 1 : (L.oppRate || 1)) * clamp(1 + e / 600, 0.7, 1.5);
+  }
+  gh.iv = Math.max(50, L.oppIv || 140);
   let last = 0;
   for (let k = st.length - 1; k >= 0; k--) if (st[k].t !== undefined) { last = st[k].t; break; }
-  let t = L.oppMs + (L.oppHold ? 0 : now - L.oppAt) - (fast ? RT_DELAY : LIVE_DELAY);
-  if (L.oppDead !== null) t = Math.max(t, Math.min(last, L.oppDead));
-  ghostUpdate(gh, Math.max(gh.t || 0, Math.min(t, fast || L.oppDead !== null ? last : last + 160)));
+  let t = L.pc;
+  if (!fast && L.oppDead === null) t = Math.min(t, last + gh.iv);
+  ghostUpdate(gh, Math.max(gh.t || 0, t));
   gh.pred = null;
-  if (!fast || L.oppDead !== null || L.oppHold || gh.body.length < 2 || t <= last) return;
-  const iv = Math.max(50, L.oppIv || 140), ahead = t - last, d = unitStep(gh.body[0], gh.body[1]);
+  /* Prédiction : une fois arrivé sur la dernière case reçue, il continue tout droit à sa vitesse
+     (3 cases au plus), en attendant la suite. Même convention que le serpent du joueur : la tête
+     atteint la case d'un pas au moment du pas suivant. */
+  if (!fast || L.oppDead !== null || L.oppHold || gh.body.length < 2 || gh.i < st.length || gh.t <= gh.t1) return;
+  const iv = gh.iv, ahead = gh.t - gh.t1, d = unitStep(gh.body[0], gh.body[1]);
   let k = Math.floor(ahead / iv), f = (ahead - k * iv) / iv;
   if (k >= RT_PRED) { k = RT_PRED - 1; f = 1; }
   const cells = [];
@@ -2512,6 +2650,17 @@ function liveGhost() {
     cells.push({ x, y });
   }
   if (cells.length) gh.pred = { cells, f };
+}
+/* L'heure de jeu de l'adversaire, et la vitesse à laquelle elle avance vraiment (un téléphone lent
+   peut prendre du retard sur l'heure réelle) : de quoi l'extrapoler entre deux messages. */
+function oppClock(me, ms, now) {
+  if (ms < me.oppMs) return;
+  if (ms > me.oppMs && me.oppAt && !me.oppHold) {
+    const span = now - me.oppAt;
+    if (span > 120 && span < 3000) me.oppRate = clamp((me.oppRate || 1) * 0.8 + clamp((ms - me.oppMs) / span, 0.4, 1.1) * 0.2, 0.5, 1);
+  }
+  me.oppMs = ms;
+  me.oppAt = now;
 }
 
 
@@ -3094,8 +3243,8 @@ function drawHead(c, x, y, ang, sk, f) {
       c.beginPath(); c.moveTo(cx0 + er * 1.25, cy0 - sg * er * 0.25); c.lineTo(cx0 + er * 0.2, cy0 + sg * er * 1.25); c.stroke();
     }
   });
-  if (f.face === 'cool') {
-    /* Lunettes de soleil : invincible. */
+  if (f.face === 'cool' && !f.eyewear) {
+    /* Lunettes de soleil : invincible (sauf s'il porte déjà des lunettes : le liseré arc-en-ciel suffit). */
     c.fillStyle = INK;
     [-1, 1].forEach(sg => { rr(c, ex - 0.13 * C, sg * ey - 0.15 * C, 0.27 * C, 0.3 * C, 0.08 * C); c.fill(); });
     c.fillRect(ex - 0.02 * C, -ey, 0.07 * C, 2 * ey);
@@ -3619,6 +3768,43 @@ function drawSheds(c) {
     }
   }
 }
+/* Un trèfle à quatre feuilles, dessiné au canevas (fantôme du trèfle adverse). */
+function drawClover4(c, x, y, r, rot) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot || 0);
+  c.strokeStyle = INK; c.lineWidth = Math.max(1, r * 0.16); c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(0, r * 0.2); c.quadraticCurveTo(r * 0.15, r * 0.8, r * 0.45, r * 1.05); c.stroke();
+  for (let k = 0; k < 4; k++) {
+    c.save();
+    c.rotate(k * Math.PI / 2 + Math.PI / 4);
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(-r * 0.62, -r * 0.2, -r * 0.5, -r * 0.95, 0, -r * 0.62);
+    c.bezierCurveTo(r * 0.5, -r * 0.95, r * 0.62, -r * 0.2, 0, 0);
+    c.fillStyle = k % 2 ? '#59C247' : '#4BB53B';
+    c.fill(); c.stroke();
+    c.restore();
+  }
+  c.fillStyle = '#FFF4D6'; c.beginPath(); c.arc(0, 0, r * 0.12, 0, TAU); c.fill();
+  c.restore();
+}
+/* Les rochers que j'ai détruits mais que l'adversaire a encore : en fantôme. */
+function drawGhostRocks(c) {
+  const gh = G.ghost;
+  if (!gh || !gh.rocks || G.mode !== 'duel' || !G.rockSeen) return;
+  const mine = new Set();
+  for (const r of G.rocks) mine.add(KEY(r.x, r.y));
+  const C = V.C;
+  c.save();
+  c.globalAlpha = 0.36;
+  for (const k of gh.rocks) {
+    if (mine.has(k) || !G.rockSeen.has(k)) continue;
+    const x = k % COLS, y = Math.floor(k / COLS);
+    drawRock(c, X(x), Y(y), C, G.rockSeen.get(k), 1, 1, true);
+  }
+  c.restore();
+}
 let GHOST_CTX = null;
 function ghostCtx(w, h) {
   if (!GHOST_CTX) GHOST_CTX = document.createElement('canvas').getContext('2d');
@@ -3656,6 +3842,7 @@ function drawGhost(c) {
     f = pr.f;
   }
   const pts = movingPts(body, prev, f);
+  gh.hx = pts[0].x; gh.hy = pts[0].y;
   const sm = buildSamples(pts, 0.3);
   const u = unitStep(body[0], body[1]);
   gh.ang = gh.ang === undefined ? Math.atan2(u.y, u.x) : angLerp(gh.ang, Math.atan2(u.y, u.x), Math.min(1, V.dt * 0.026));
@@ -3671,12 +3858,31 @@ function drawGhost(c) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, lw, lh);
   g.setTransform(sx, 0, 0, sy, -x0 * sx, -y0 * sy);
-  drawTube(g, sm, sk, { shadow: false });
-  drawHead(g, X(pts[0].x), Y(pts[0].y), gh.ang, sk, { face: gh.done && gh.g.died ? 'dead' : 'idle', mouth: 0, look: null, blink: (NOW % 4100) < 130, tongue: 0, scale: 1, rimColor: sk.rim });
+  /* Invincible : le même liseré arc-en-ciel (vert pour le trèfle) que le serpent du joueur, qui clignote à la fin. */
+  const invLeft = (gh.invUntil || 0) - (gh.t || 0);
+  const invOn = invLeft > 0 && (invLeft > 2000 || REDUCED || Math.floor(invLeft / 140) % 2 === 0);
+  const rimC = invOn ? (gh.invClover ? '#7BE27F' : 'hsl(' + (Math.round(NOW / 4) % 360) + ' 95% 62%)') : sk.rim;
+  drawTube(g, sm, sk, { shadow: false, rimColor: invOn ? rimC : undefined });
+  drawHead(g, X(pts[0].x), Y(pts[0].y), gh.ang, sk, { face: gh.done && gh.g.died ? 'dead' : invLeft > 0 ? 'cool' : 'idle', mouth: 0, look: null, blink: (NOW % 4100) < 130, tongue: 0, scale: 1, rimColor: rimC });
   c.save();
   c.globalAlpha = alpha;
   c.drawImage(g.canvas, 0, 0, lw, lh, x0, y0, lw / sx, lh / sy);
   c.restore();
+  if (invOn && !REDUCED && Math.random() < V.dt / 90) burst(pts[0].x, pts[0].y, 2, { color: ['#FFFFFF', '#FFE27A', '#B8F0FF'], sp: [0.8, 2], size: [0.05, 0.09], life: [300, 600], type: 'star' });
+  /* Le trèfle de l'adversaire : il jaillit au-dessus de son fantôme et s'efface. */
+  if (gh.fx && gh.fx.length) {
+    gh.fx = gh.fx.filter(f => NOW - f.at < 1300);
+    for (const f of gh.fx) {
+      const k = (NOW - f.at) / 1300, e = 1 - Math.pow(1 - Math.min(1, k * 2.2), 3);
+      if (!f.burst) { f.burst = true; burst(f.x, f.y, 14, { color: ['#7BE27F', '#C8F5B8', '#FFFFFF'], sp: [1.2, 3.6], size: [0.06, 0.12], life: [350, 800], type: 'star' }); }
+      c.save();
+      c.globalAlpha = 0.7 * (1 - k);
+      c.strokeStyle = '#7BE27F'; c.lineWidth = Math.max(1.5, C * 0.08);
+      c.beginPath(); c.arc(X(f.x), Y(f.y), C * (0.4 + 1.1 * e), 0, TAU); c.stroke();
+      drawClover4(c, X(f.x), Y(f.y) - C * (0.5 + 0.9 * e), C * 0.42 * (0.6 + 0.4 * e), Math.sin(NOW / 160) * 0.25);
+      c.restore();
+    }
+  }
   /* L'étiquette : le pseudo de l'adversaire. */
   const name = G.oppName || 'Fantôme';
   c.save();
@@ -3699,10 +3905,15 @@ function drawGhost(c) {
 const ICE_WINGS = { fill: '#EAF8FF', vein: '#7FCFF5', speed: 60, rim: '#D9F6FF' };
 function drawPlayer(c) {
   const sk = skinNow();
-  if (sk.pat !== 'diamond' || REDUCED) { drawPlayerBody(c); return; }
-  const g = glassCtx(c);
-  drawPlayerBody(g);
-  glassFlush(c, g, 0.86);
+  V.cosG = null;
+  if (sk.pat !== 'diamond' || REDUCED) drawPlayerBody(c);
+  else {
+    const g = glassCtx(c);
+    drawPlayerBody(g);
+    glassFlush(c, g, 0.86);
+  }
+  /* Les accessoires, par-dessus (jamais dans le calque translucide du Diamant). */
+  if (V.cosG) { drawCos(c, V.cosG); V.cosG = null; }
 }
 function drawPlayerBody(c) {
   const C = V.C, sn = G.snake, n = sn.length;
@@ -3710,6 +3921,7 @@ function drawPlayerBody(c) {
   const dying = G.state === 'dying' || G.state === 'over';
   const t = clamp(G.acc / interval(), 0, 1);
   const pts = movingPts(sn, G.prev, t);
+  G.hx = pts[0].x; G.hy = pts[0].y;
   const bk = (NOW - G.bonkAt) / 200;
   if (G.grace && bk < 1) { const nd = Math.sin(bk * Math.PI) * 0.2; pts[0] = { x: pts[0].x + G.dir.x * nd, y: pts[0].y + G.dir.y * nd }; }
   const sm = buildSamples(pts, n > 90 ? 0.25 : 0.2), sk = skinNow();
@@ -3756,12 +3968,13 @@ function drawPlayerBody(c) {
     if (dist < 2.3 && dx * dir.x + dy * dir.y > 0.2) mouth = clamp(1 - (dist - 0.55) / 1.75, 0, 1);
   }
   const since = NOW - G.chompAt, chomp = since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1;
-  const tph = NOW % 2600;
+  const tph = NOW % 2600, worn = cosWorn();
   drawHead(c, X(pts[0].x), Y(pts[0].y), V.headAng, sk, {
     face, mouth, look: a ? { x: a.x - pts[0].x, y: a.y - pts[0].y } : null,
     blink: (NOW % 3700) < 130, tongue: tph < 320 && mouth < 0.1 ? Math.sin(tph / 320 * Math.PI) : 0,
-    scale: chomp, rimColor: rimColor || sk.rim
+    scale: chomp, rimColor: rimColor || sk.rim, eyewear: !!worn.yeux
   });
+  V.cosG = { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: V.headAng, scale: chomp, face };
 }
 
 /* ---------- Voiles, lignes de vitesse, éclairs ---------- */
@@ -3977,9 +4190,10 @@ function drawMenuScene(c) {
     face: since < 190 ? 'chomp' : 'idle', mouth: near && nd < 2.2 ? clamp(1 - (nd - 0.55) / 1.7, 0, 1) : 0,
     look: near ? { x: near.x - sm[0].x, y: near.y - sm[0].y } : null, blink: (NOW % 3700) < 130,
     tongue: tph < 320 && nd > 2.2 ? Math.sin(tph / 320 * Math.PI) : 0,
-    scale: since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1, rimColor: sk.rim
+    scale: since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1, rimColor: sk.rim, eyewear: !!cosWorn().yeux
   });
   if (glass) glassFlush(main, c, 0.86);
+  drawCos(main, { sm, x: X(sm[0].x), y: Y(sm[0].y), ang, scale: since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1, face: since < 190 ? 'chomp' : 'idle' });
 }
 
 /* ---------- Particules en continu : flammes du turbo, étincelles, poussière du séisme ---------- */
@@ -4058,6 +4272,7 @@ function render(dt) {
     drawSheds(c);
     drawBrambles(c);
     drawSnails(c);
+    drawGhostRocks(c);
     drawGhost(c);
     drawApple(c);
     drawHunters(c, false);
@@ -4074,6 +4289,464 @@ function render(dt) {
   if (G.state !== 'menu') drawFuses(c);
   drawParts(c, true);
   drawFloats(c);
+}
+
+/* =====================================================================
+   COSMÉTIQUES ET SUCCÈS (1.3).
+   Des accessoires pour le serpent, gagnés en réussissant des succès (pas
+   avec des points). Trois emplacements : tête, yeux, cou et corps ; un
+   accessoire par emplacement. Plus c'est beau, plus le succès est dur.
+   Ils dépassent un peu du serpent sans jamais cacher la case devant la
+   tête : les chapeaux sont posés vers l'arrière, comme rabattus par le
+   vent, les lunettes sur les yeux, le reste le long du corps.
+   ===================================================================== */
+const COS_SLOTS = [{ id: 'tete', name: 'Tête' }, { id: 'yeux', name: 'Yeux' }, { id: 'corps', name: 'Cou et corps' }];
+const COS = [
+  { id: 'fete', slot: 'tete', lv: 1, name: 'Chapeau de fête', ach: 'Habitué', how: 'Jouer 15 parties', goal: 15,
+    cur: s => (s.games.classic || 0) + (s.games.sn || 0) + (s.duel.n || 0) },
+  { id: 'fleurs', slot: 'tete', lv: 2, name: 'Couronne de fleurs', ach: 'Bonne nuit', how: 'Atteindre la Nuit (manche 4) en classique', goal: 4,
+    cur: s => s.manche || 1, unit: v => 'manche ' + v },
+  { id: 'couronne', slot: 'tete', lv: 3, name: 'Couronne royale', ach: 'Blanche-Neige', how: 'Croquer la pomme Blanche-Neige', goal: 1,
+    cur: s => s.white || 0 },
+  { id: 'soleil', slot: 'yeux', lv: 1, name: 'Lunettes de soleil', ach: 'En feu', how: 'Atteindre le combo ×5', goal: 5,
+    cur: s => s.combo || 1, unit: v => '×' + v },
+  { id: 'coeur', slot: 'yeux', lv: 2, name: 'Lunettes cœur', ach: 'Duelliste', how: 'Gagner 5 matchs en 1v1', goal: 5,
+    cur: s => s.duel.w || 0 },
+  { id: 'etoile', slot: 'yeux', lv: 3, name: 'Lunettes étoile', ach: 'Fléau des SNARNAQUES', how: 'En piéger 10 en une seule partie', goal: 10,
+    cur: s => s.killsBest || 0 },
+  { id: 'noeud', slot: 'corps', lv: 1, name: 'Nœud papillon', ach: 'Matheux', how: 'Réussir 10 calculs mentaux', goal: 10,
+    cur: s => s.quizOk || 0 },
+  { id: 'echarpe', slot: 'corps', lv: 2, name: 'Écharpe', ach: 'Veinard', how: 'Être sauvé 10 fois par un trèfle', goal: 10,
+    cur: s => s.clover || 0 },
+  { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Plein hiver', how: 'Atteindre l’Hiver (manche 6) en classique', goal: 6,
+    cur: s => s.manche || 1, unit: v => 'manche ' + v }
+];
+const COS_BY = {};
+COS.forEach(it => { COS_BY[it.id] = it; });
+const cosProg = it => { let v = 0; try { v = it.cur(Save.st) || 0; } catch (e) { v = 0; } return Math.min(v, it.goal); };
+const cosOk = it => cosProg(it) >= it.goal;
+Save.cos = (() => {
+  const d = store.get('cos', null), o = { tete: null, yeux: null, corps: null };
+  if (d && typeof d === 'object') COS_SLOTS.forEach(s => { const it = COS_BY[d[s.id]]; if (it && it.slot === s.id) o[s.id] = it.id; });
+  return o;
+})();
+const cosIds = k => { const v = store.get(k, []); return Array.isArray(v) ? v.filter(id => COS_BY[id]) : []; };
+Save.cosSeen = cosIds('cosSeen');   /* annoncés en fin de partie */
+Save.cosView = cosIds('cosView');   /* déjà vus dans le profil */
+
+/* Ce que le serpent porte (un accessoire encore verrouillé ne se porte pas). */
+function cosWorn() {
+  const w = { tete: null, yeux: null, corps: null };
+  for (const s of COS_SLOTS) { const it = COS_BY[Save.cos[s.id]]; if (it && cosOk(it)) w[s.id] = it.id; }
+  return w;
+}
+function cosEquip(id) {
+  const it = COS_BY[id];
+  if (!it || !cosOk(it)) return false;
+  Save.cos[it.slot] = Save.cos[it.slot] === id ? null : id;
+  store.set('cos', Save.cos);
+  return true;
+}
+/* Les succès réussis depuis la dernière annonce. */
+function cosNews() {
+  const fresh = COS.filter(it => cosOk(it) && Save.cosSeen.indexOf(it.id) < 0);
+  if (fresh.length) { fresh.forEach(it => Save.cosSeen.push(it.id)); store.set('cosSeen', Save.cosSeen); }
+  cosDot();
+  return fresh;
+}
+function cosDot() {
+  const d = $('profDot');
+  if (d) d.hidden = !COS.some(it => cosOk(it) && Save.cosView.indexOf(it.id) < 0);
+}
+
+/* ---------- Petits outils de dessin ---------- */
+const COS_GOLD = ['#FFF3B0', '#FFD23F', '#E3A008'];
+/* Une étincelle à quatre branches. */
+function cosSpark(c, x, y, r, col) {
+  if (r <= 0.3) return;
+  c.beginPath();
+  c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r);
+  c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r);
+  c.fillStyle = col || '#FFFFFF'; c.fill();
+}
+/* Un trait d'encre, puis la couleur par-dessus (montures, branches de lunettes). */
+function cosLine(c, C, w, col, fn) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  fn(); c.strokeStyle = INK; c.lineWidth = w + 2 * inkW(C) * 0.8; c.stroke();
+  fn(); c.strokeStyle = col; c.lineWidth = w; c.stroke();
+}
+function heartPath(c, x, y, s) {
+  /* Pointe vers l'avant (+x), lobes vers l'arrière. */
+  c.beginPath();
+  c.moveTo(x + s * 0.95, y);
+  c.bezierCurveTo(x + s * 0.2, y - s * 1.1, x - s * 0.8, y - s * 0.95, x - s * 0.4, y);
+  c.bezierCurveTo(x - s * 0.8, y + s * 0.95, x + s * 0.2, y + s * 1.1, x + s * 0.95, y);
+  c.closePath();
+}
+function starPath(c, x, y, ro, ri, rot) {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? ri : ro, a = rot + i * Math.PI / 5;
+    const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    if (i) c.lineTo(px, py); else c.moveTo(px, py);
+  }
+  c.closePath();
+}
+const COS_GR = {};   /* dégradés gardés d'une image à l'autre (selon la taille des cases) */
+/* Halo des ampoules : préparé une fois par couleur et par taille. */
+const COS_GLOW = {};
+function cosGlow(col, R) {
+  const k = col + Math.round(R);
+  if (COS_GLOW[k]) return COS_GLOW[k];
+  const n = Math.max(4, Math.ceil(R * 2)), cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  gr.addColorStop(0, col); gr.addColorStop(0.35, col + '88'); gr.addColorStop(1, col + '00');
+  g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  return (COS_GLOW[k] = cv);
+}
+
+/* ---------- Lunettes (repère de la tête : +x vers l'avant, yeux en (0,1C ; ±0,225C)) ---------- */
+function cosEyes(c, id, C) {
+  const ex = 0.11 * C, ey = 0.225 * C, ink = inkW(C);
+  const temples = col => [-1, 1].forEach(sg => cosLine(c, C, 0.05 * C, col, () => {
+    c.beginPath(); c.moveTo(ex - 0.06 * C, sg * (ey + 0.13 * C)); c.quadraticCurveTo(-0.12 * C, sg * 0.4 * C, -0.3 * C, sg * 0.37 * C);
+  }));
+  if (id === 'soleil') {
+    temples(COS_GOLD[1]);
+    cosLine(c, C, 0.05 * C, COS_GOLD[1], () => { c.beginPath(); c.moveTo(ex + 0.05 * C, -ey + 0.12 * C); c.quadraticCurveTo(ex + 0.1 * C, 0, ex + 0.05 * C, ey - 0.12 * C); });
+    [-1, 1].forEach(sg => {
+      const cx = ex, cy = sg * ey;
+      /* Verres « goutte » d'aviateur, dégradé coucher de soleil. */
+      const lens = () => { c.beginPath(); c.ellipse(cx, cy + sg * 0.012 * C, 0.16 * C, 0.155 * C, sg * 0.25, 0, TAU); };
+      lens(); c.strokeStyle = INK; c.lineWidth = 0.05 * C + 2 * ink; c.stroke();
+      lens(); c.strokeStyle = COS_GOLD[1]; c.lineWidth = 0.05 * C; c.stroke();
+      const gr = c.createLinearGradient(cx - 0.16 * C, 0, cx + 0.16 * C, 0);
+      gr.addColorStop(0, '#3A1650'); gr.addColorStop(0.45, '#B02A6B'); gr.addColorStop(0.8, '#FF7A3D'); gr.addColorStop(1, '#FFC24D');
+      lens(); c.fillStyle = gr; c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, 0.035 * C); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(cx + 0.07 * C, cy - 0.08 * C); c.lineTo(cx - 0.04 * C, cy + 0.01 * C); c.stroke();
+    });
+  } else if (id === 'coeur') {
+    temples('#FFFFFF');
+    cosLine(c, C, 0.045 * C, '#FFFFFF', () => { c.beginPath(); c.moveTo(ex + 0.02 * C, -ey + 0.14 * C); c.quadraticCurveTo(ex + 0.08 * C, 0, ex + 0.02 * C, ey - 0.14 * C); });
+    [-1, 1].forEach(sg => {
+      const cx = ex, cy = sg * ey, s = 0.18 * C;
+      heartPath(c, cx, cy, s); c.strokeStyle = INK; c.lineWidth = 0.045 * C + 2 * ink; c.lineJoin = 'round'; c.stroke();
+      heartPath(c, cx, cy, s); c.strokeStyle = '#FFFFFF'; c.lineWidth = 0.045 * C; c.stroke();
+      heartPath(c, cx, cy, s); c.fillStyle = '#FF3F86'; c.fill();
+      heartPath(c, cx - 0.03 * C, cy - sg * 0.035 * C, s * 0.45); c.fillStyle = '#FF8DB9'; c.fill();
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(cx - 0.02 * C, cy - 0.07 * C, 0.025 * C, 0, TAU); c.fill();
+    });
+  } else if (id === 'etoile') {
+    temples(COS_GOLD[1]);
+    cosLine(c, C, 0.05 * C, COS_GOLD[1], () => { c.beginPath(); c.moveTo(ex + 0.03 * C, -ey + 0.12 * C); c.lineTo(ex + 0.03 * C, ey - 0.12 * C); });
+    [-1, 1].forEach(sg => {
+      const cx = ex, cy = sg * ey;
+      const st = () => starPath(c, cx, cy, 0.215 * C, 0.1 * C, -Math.PI / 2 + sg * Math.PI / 2);
+      st(); c.strokeStyle = INK; c.lineWidth = 0.055 * C + 2 * ink; c.lineJoin = 'round'; c.stroke();
+      st(); c.strokeStyle = COS_GOLD[1]; c.lineWidth = 0.055 * C; c.stroke();
+      const gr = c.createRadialGradient(cx - 0.04 * C, cy - 0.04 * C, 0, cx, cy, 0.2 * C);
+      gr.addColorStop(0, '#E9FBFF'); gr.addColorStop(0.6, '#9FD8FF'); gr.addColorStop(1, '#B89BFF');
+      st(); c.fillStyle = gr; c.fill();
+      c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.arc(cx - 0.035 * C, cy - 0.045 * C, 0.03 * C, 0, TAU); c.fill();
+    });
+    /* Des éclats qui scintillent autour des étoiles. */
+    const sp = [[0.36, -0.42, 0], [-0.08, 0.5, 2.1], [0.42, 0.3, 4.2]];
+    for (const [px, py, ph] of sp) {
+      const k = REDUCED ? 0.7 : Math.max(0, Math.sin(NOW / 260 + ph));
+      cosSpark(c, px * C, py * C, 0.1 * C * k, '#FFFFFF');
+      cosSpark(c, px * C, py * C, 0.055 * C * k, '#FFE27A');
+    }
+  }
+}
+
+/* ---------- Chapeaux (posés vers l'arrière : leur « haut » pointe vers la queue) ---------- */
+function cosHat(c, id, C) {
+  const ink = inkW(C), rim = rimW(C) * 0.8;
+  if (id === 'fleurs') {
+    /* Couronne de fleurs : tout autour de l'arrière de la tête, sans toucher aux yeux. */
+    const cx = 0.0 * C, rx = 0.43 * C, ry = 0.4 * C, cols = ['#FF8FB8', '#FFFDF6', '#FFE04D', '#C9A7FF'];
+    c.strokeStyle = '#3E8E3A'; c.lineWidth = Math.max(1.2, 0.05 * C); c.lineCap = 'round';
+    c.beginPath(); c.ellipse(cx, 0, rx, ry, 0, Math.PI * 0.58, Math.PI * 1.42); c.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI * (0.64 + i * 0.144), x = cx + Math.cos(a + 0.07) * rx, y = Math.sin(a + 0.07) * ry;
+      c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2);
+      const leaf = () => { c.beginPath(); c.ellipse(0, 0, 0.085 * C, 0.04 * C, 0, 0, TAU); };
+      sticker(c, leaf, '#59C247', ink * 0.7, 0);
+      c.restore();
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (0.6 + i * 0.1333), x = cx + Math.cos(a) * rx, y = Math.sin(a) * ry, col = cols[i % cols.length];
+      const r = (i === 3 ? 0.088 : 0.074) * C, rot = (REDUCED ? 0 : NOW / 2400) + i;
+      const flower = () => {
+        c.beginPath();
+        for (let k = 0; k < 5; k++) { const pa = rot + k * TAU / 5, px = x + Math.cos(pa) * r * 0.75, py = y + Math.sin(pa) * r * 0.75; c.moveTo(px + r * 0.62, py); c.arc(px, py, r * 0.62, 0, TAU); }
+      };
+      sticker(c, flower, col, ink * 0.75, 0);
+      c.fillStyle = col === '#FFE04D' ? '#FF9A1F' : '#FFC91F';
+      c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill();
+      c.strokeStyle = INK; c.lineWidth = Math.max(0.8, ink * 0.55); c.stroke();
+    }
+    return;
+  }
+  c.save();
+  c.translate((id === 'fete' ? -0.08 : -0.1) * C, id === 'fete' ? 0.04 * C : 0);
+  c.rotate(-Math.PI / 2 + (id === 'fete' ? 0.58 : 0.1) + (REDUCED ? 0 : Math.sin(NOW / 190) * 0.05));
+  if (id === 'fete') {
+    const w = 0.25 * C, h = 0.58 * C;
+    const cone = () => { c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * 0.3, -h * 0.55, 0, -h); c.quadraticCurveTo(w * 0.3, -h * 0.55, w, 0); c.quadraticCurveTo(0, w * 0.3, -w, 0); c.closePath(); };
+    sticker(c, cone, '#FF6FAE', ink, rim);
+    c.save(); cone(); c.clip();
+    c.fillStyle = '#FFE04D';
+    for (let k = 0; k < 3; k++) {
+      const y0 = -h * (0.16 + k * 0.27);
+      c.beginPath(); c.moveTo(-w, y0 + 0.07 * C); c.lineTo(w, y0 - 0.05 * C); c.lineTo(w, y0 - 0.13 * C); c.lineTo(-w, y0 - 0.01 * C); c.closePath(); c.fill();
+    }
+    c.fillStyle = '#3D7BFF';
+    [[-0.09, -0.26], [0.07, -0.36], [-0.015, -0.46], [0.1, -0.15]].forEach(([dx, dy]) => { c.beginPath(); c.arc(dx * C, dy * C, 0.025 * C, 0, TAU); c.fill(); });
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = ink; cone(); c.stroke();
+    /* Le bord du chapeau */
+    const brim = () => { c.beginPath(); c.ellipse(0, 0.005 * C, w * 1.04, 0.06 * C, 0, 0, TAU); };
+    sticker(c, brim, '#E0408A', ink * 0.8, 0);
+    /* Le pompon */
+    const pom = () => { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * TAU / 8, px = Math.cos(a) * 0.075 * C, py = -h - 0.02 * C + Math.sin(a) * 0.075 * C; c.moveTo(px + 0.058 * C, py); c.arc(px, py, 0.058 * C, 0, TAU); } };
+    sticker(c, pom, '#FFE04D', ink, rim);
+    c.fillStyle = '#FFF6C2'; c.beginPath(); c.arc(-0.03 * C, -h - 0.05 * C, 0.04 * C, 0, TAU); c.fill();
+  } else if (id === 'couronne') {
+    const w = 0.29 * C, hb = 0.13 * C, hp = 0.44 * C;
+    const shape = () => {
+      c.beginPath();
+      c.moveTo(-w, 0); c.lineTo(-w, -hb);
+      c.lineTo(-w * 1.12, -hp * 0.88); c.lineTo(-w * 0.45, -hb * 1.75);
+      c.lineTo(0, -hp * 1.08); c.lineTo(w * 0.45, -hb * 1.75);
+      c.lineTo(w * 1.12, -hp * 0.88); c.lineTo(w, -hb); c.lineTo(w, 0);
+      c.quadraticCurveTo(0, hb * 0.45, -w, 0); c.closePath();
+    };
+    const gk = 'crown' + C;
+    if (!COS_GR[gk]) { const gr = c.createLinearGradient(0, -hp, 0, hb * 0.4); gr.addColorStop(0, COS_GOLD[0]); gr.addColorStop(0.45, COS_GOLD[1]); gr.addColorStop(1, COS_GOLD[2]); COS_GR[gk] = gr; }
+    sticker(c, shape, COS_GR[gk], ink, rim);
+    /* Le bandeau, ses pierres, les perles au bout des pointes. */
+    c.strokeStyle = COS_GOLD[2]; c.lineWidth = Math.max(1, 0.03 * C);
+    c.beginPath(); c.moveTo(-w * 0.92, -hb); c.lineTo(w * 0.92, -hb); c.stroke();
+    const gem = (x, y, r, col) => {
+      c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = col; c.fill();
+      c.strokeStyle = INK; c.lineWidth = Math.max(0.8, ink * 0.6); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.32, 0, TAU); c.fill();
+    };
+    gem(0, -hb * 0.45, 0.062 * C, '#EF3E36');
+    gem(-w * 0.62, -hb * 0.45, 0.042 * C, '#3D7BFF');
+    gem(w * 0.62, -hb * 0.45, 0.042 * C, '#19C7B5');
+    [[-w * 1.12, -hp * 0.88], [0, -hp * 1.08], [w * 1.12, -hp * 0.88]].forEach(([x, y]) => gem(x, y, 0.045 * C, '#FFFDF6'));
+    const k = REDUCED ? 0.6 : Math.max(0, Math.sin(NOW / 330));
+    cosSpark(c, w * 0.55, -hp * 0.95, 0.12 * C * k, '#FFFFFF');
+  }
+  c.restore();
+}
+
+/* ---------- Le long du corps (sm : échantillons du corps, en cases ; s = distance à la tête) ---------- */
+function cosBody(c, id, sm) {
+  const C = V.C, ink = inkW(C), L = sm.L || 0;
+  if (L < 0.9) return;
+  const at = (s, d) => {
+    const p = sampleAt(sm, s), nx = -Math.sin(p.ang), ny = Math.cos(p.ang);
+    return { x: X(p.x) + nx * d, y: Y(p.y) + ny * d, ang: p.ang };
+  };
+  if (id === 'noeud') {
+    const p = at(Math.min(0.72, L * 0.45), 0);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.ang);
+    [-1, 1].forEach(sg => {
+      const wing = () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-0.21 * C, sg * 0.16 * C, -0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0, sg * 0.35 * C, 0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0.21 * C, sg * 0.16 * C, 0, 0); c.closePath(); };
+      sticker(c, wing, '#EF3E36', ink, rimW(C) * 0.7);
+      c.save(); wing(); c.clip();
+      c.fillStyle = '#FFF4D6';
+      [[-0.07, 0.3], [0.08, 0.34], [0, 0.2], [-0.1, 0.42], [0.1, 0.44]].forEach(([dx, dy]) => { c.beginPath(); c.arc(dx * C, sg * dy * C, 0.03 * C, 0, TAU); c.fill(); });
+      c.restore();
+      c.strokeStyle = INK; c.lineWidth = ink * 0.8; wing(); c.stroke();
+    });
+    const knot = () => rr(c, -0.075 * C, -0.08 * C, 0.15 * C, 0.16 * C, 0.05 * C);
+    sticker(c, knot, '#B3231F', ink, 0);
+    c.restore();
+    return;
+  }
+  if (id === 'echarpe') {
+    const s0 = Math.min(0.6, L * 0.4), side = 1;
+    /* Deux pans rabattus sur le dos, qui flottent au vent (ils suivent le corps, même dans les virages). */
+    [[1.3, 0.12, 0.3, 0.17, 0], [0.95, -0.04, 0.1, 0.15, 1.9]].forEach(([len, o0, o1, w, ph]) => {
+      const s1 = Math.min(L - 0.05, s0 + len), pts = [];
+      for (let s = s0 + 0.04; s <= s1 + 1e-6; s += 0.07) {
+        const u = (s - s0) / Math.max(0.01, s1 - s0);
+        pts.push(at(s, side * ((o0 + (o1 - o0) * u) * C + (REDUCED ? 0 : Math.sin(NOW / 130 - s * 5 + ph) * 0.06 * C * u))));
+      }
+      if (pts.length < 2) return;
+      const path = () => { c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); };
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      path(); c.strokeStyle = CREAM; c.lineWidth = w * C + 2 * (ink + rimW(C) * 0.6); c.stroke();
+      path(); c.strokeStyle = INK; c.lineWidth = w * C + 2 * ink; c.stroke();
+      path(); c.strokeStyle = '#EF3E36'; c.lineWidth = w * C; c.stroke();
+      c.setLineDash([0.055 * C, 0.1 * C]); path(); c.strokeStyle = '#FFF4D6'; c.lineWidth = w * C * 0.78; c.lineCap = 'butt'; c.stroke(); c.setLineDash([]);
+      const e = pts[pts.length - 1], a = e.ang;
+      c.strokeStyle = INK; c.lineWidth = Math.max(1, 0.032 * C); c.lineCap = 'round';
+      for (let k = -1; k <= 1; k++) {
+        const ox = -Math.sin(a) * k * 0.055 * C, oy = Math.cos(a) * k * 0.055 * C;
+        c.beginPath(); c.moveTo(e.x + ox, e.y + oy); c.lineTo(e.x + ox + Math.cos(a + k * 0.3) * 0.13 * C, e.y + oy + Math.sin(a + k * 0.3) * 0.13 * C); c.stroke();
+      }
+    });
+    /* Le tour du cou : un bandeau tricoté, plus sombre là où il passe dessous. */
+    const p = at(s0, 0);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.ang);
+    const band = () => rr(c, -0.11 * C, -0.4 * C, 0.22 * C, 0.8 * C, 0.1 * C);
+    sticker(c, band, '#EF3E36', ink, rimW(C) * 0.7);
+    c.save(); band(); c.clip();
+    c.fillStyle = '#B3231F'; c.fillRect(-0.12 * C, -0.42 * C, 0.24 * C, 0.1 * C); c.fillRect(-0.12 * C, 0.32 * C, 0.24 * C, 0.1 * C);
+    c.strokeStyle = '#FFF4D6'; c.lineWidth = Math.max(1, 0.04 * C);
+    [-0.045, 0.045].forEach(dx => { c.beginPath(); c.moveTo(dx * C, -0.42 * C); c.lineTo(dx * C, 0.42 * C); c.stroke(); });
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = ink * 0.8; band(); c.stroke();
+    c.restore();
+    return;
+  }
+  if (id === 'guirlande') {
+    const s0 = Math.min(0.62, L * 0.4), s1 = Math.max(s0, L - 0.35), per = 1.3;
+    if (s1 - s0 < 0.3) return;
+    const amp = 0.24 * C, wave = s => Math.sin((s - s0) / per * TAU) * amp;
+    /* Le fil, enroulé autour du corps */
+    c.beginPath();
+    for (let s = s0; s <= s1 + 1e-6; s += 0.15) { const p = at(s, wave(s)); if (s === s0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); }
+    c.strokeStyle = '#1E4A32'; c.lineWidth = Math.max(1.2, 0.048 * C); c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+    /* Les ampoules, au bord du corps, qui scintillent. Dessinées par lots (une couleur à la fois) : peu coûteux, même sur une longue queue. */
+    const cols = ['#FF4257', '#FFC91F', '#3DA5FF', '#5BE05A', '#FF6FDB'], step = Math.max(per / 2, (s1 - s0) / 30);
+    const dark = THEMES[V.theme] && THEMES[V.theme].dark, rx = 0.1 * C, ry = 0.075 * C, bl = [];
+    let k = 0;
+    for (let s = s0 + per / 4; s <= s1; s += step, k++) {
+      const p = at(s, wave(s)), a = p.ang + (Math.sign(wave(s)) || 1) * Math.PI / 2;
+      bl.push({ x: p.x + Math.cos(a) * 0.085 * C, y: p.y + Math.sin(a) * 0.085 * C, a, ci: k % cols.length, tw: REDUCED ? 0.8 : 0.5 + 0.5 * Math.sin(NOW / 240 + k * 1.9) });
+    }
+    /* Le halo lumineux, la nuit (de jour il se voit à peine : on garde le scintillement des reflets). */
+    if (dark && Perf.level < 2) {
+      for (const b of bl) {
+        c.globalAlpha = 0.55 + 0.4 * b.tw;
+        c.drawImage(cosGlow(cols[b.ci], C * 0.8), b.x - C * 0.4, b.y - C * 0.4, C * 0.8, C * 0.8);
+      }
+      c.globalAlpha = 1;
+    }
+    const shape = list => { c.beginPath(); for (const b of list) { c.moveTo(b.x + Math.cos(b.a) * rx, b.y + Math.sin(b.a) * rx); c.ellipse(b.x, b.y, rx, ry, b.a, 0, TAU); } };
+    if (!dark) { shape(bl); c.strokeStyle = CREAM; c.lineWidth = Math.max(1.5, ink * 1.4); c.stroke(); }
+    for (let ci = 0; ci < cols.length; ci++) { const g = bl.filter(b => b.ci === ci); if (g.length) { shape(g); c.fillStyle = cols[ci]; c.fill(); } }
+    shape(bl); c.strokeStyle = INK; c.lineWidth = Math.max(0.9, ink * 0.6); c.stroke();
+    c.beginPath();
+    for (const b of bl) { const gx = b.x + Math.cos(b.a) * 0.025 * C - Math.sin(b.a) * 0.025 * C, gy = b.y + Math.sin(b.a) * 0.025 * C + Math.cos(b.a) * 0.025 * C * -1; c.moveTo(gx + 0.028 * C, gy); c.arc(gx, gy, 0.028 * C, 0, TAU); }
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+    /* Les ampoules qui brillent le plus à cet instant : un éclat blanc (le scintillement). */
+    const hot = bl.filter(b => b.tw > 0.8);
+    if (hot.length) { shape(hot); c.globalAlpha = 0.45; c.fillStyle = '#FFFFFF'; c.fill(); c.globalAlpha = 1; }
+  }
+}
+
+/* Tout ce qu'il porte : g = { sm, x, y, ang, scale, face }. Dessiné par-dessus le serpent. */
+function drawCos(c, g, worn) {
+  worn = worn || cosWorn();
+  if (!worn.tete && !worn.yeux && !worn.corps) return;
+  const C = V.C, dead = g.face === 'dead';
+  c.save();
+  if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm);
+  if (worn.yeux || worn.tete) {
+    c.translate(g.x, g.y);
+    c.rotate(g.ang);
+    if (g.scale && g.scale !== 1) c.scale(g.scale, g.scale);
+    if (worn.yeux) {
+      c.save();
+      if (dead) { c.translate(0.02 * C, 0.06 * C); c.rotate(0.3); }
+      cosEyes(c, worn.yeux, C);
+      c.restore();
+    }
+    if (worn.tete) {
+      if (dead) { c.translate(-0.06 * C, -0.1 * C); c.rotate(-0.45); }
+      cosHat(c, worn.tete, C);
+    }
+  }
+  c.restore();
+}
+
+/* ---------- Aperçu (profil, fin de partie) : un petit serpent qui porte l'accessoire ---------- */
+function cosPreview(cv, id, o) {
+  o = o || {};
+  const it = COS_BY[id], dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = o.w || 64, h = o.h || 64;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const c = cv.getContext('2d');
+  const keep = { C: V.C, ox: V.ox, oy: V.oy };
+  const body = it && it.slot === 'corps', C = Math.round(Math.min(cv.height * (body ? 0.27 : 0.46), cv.width * (body ? 0.24 : 0.36)));
+  try {
+    V.C = C; V.ox = 0; V.oy = 0;
+    /* La tête à droite, le corps qui ondule vers la gauche. */
+    const hx = (cv.width - (body ? 0.55 : 0.62) * C) / C - 0.5, hy = cv.height / 2 / C - 0.5 + (body ? 0.1 : 0.02);
+    const len = body ? 3.6 : 2.2, pts = [];
+    for (let u = 0; u <= len + 1e-6; u += 0.25) pts.push({ x: hx - u, y: hy + Math.sin(u * 1.7) * (body ? 0.42 : 0.3) * Math.min(1, u / 0.8) });
+    const sm = buildSamples(pts, 0.2), sk = skinNow();
+    drawTube(c, sm, sk, {});
+    const ang = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
+    drawHead(c, X(hx), Y(hy), ang, sk, { face: 'idle', mouth: 0, look: { x: 1, y: 0.15 }, blink: false, tongue: 0, eyewear: !!(it && it.slot === 'yeux'), rimColor: sk.rim });
+    if (it) drawCos(c, { sm, x: X(hx), y: Y(hy), ang, scale: 1, face: 'idle' }, { tete: it.slot === 'tete' ? id : null, yeux: it.slot === 'yeux' ? id : null, corps: body ? id : null });
+  } finally { V.C = keep.C; V.ox = keep.ox; V.oy = keep.oy; }
+}
+
+/* ---------- Le profil : la section « Cosmétiques » ---------- */
+function renderCos() {
+  const box = $('cos');
+  if (!box) return;
+  const worn = cosWorn(), parts = [];
+  for (const sl of COS_SLOTS) {
+    parts.push('<h4 class="cos-slot">' + esc(sl.name) + '</h4>');
+    for (const it of COS.filter(x => x.slot === sl.id)) {
+      const ok = cosOk(it), on = worn[sl.id] === it.id, v = cosProg(it), fresh = ok && Save.cosView.indexOf(it.id) < 0;
+      const shown = it.unit ? it.unit(v) + ' / ' + it.unit(it.goal) : fmt(v) + ' / ' + fmt(it.goal);
+      parts.push('<button type="button" class="cos-card' + (ok ? '' : ' locked') + (on ? ' on' : '') + '" data-id="' + it.id + '" aria-pressed="' + on + '"' +
+        ' aria-label="' + esc(it.name + (ok ? (on ? ', porté' : ', à porter') : ', verrouillé : ' + it.how)) + '">' +
+        '<canvas class="cos-cv" data-id="' + it.id + '"></canvas>' +
+        '<span class="cos-txt"><b>' + esc(it.name) + ' <i class="cos-lv lv' + it.lv + '">' + '★'.repeat(it.lv) + '</i>' + (fresh ? ' <em class="cos-new">Nouveau</em>' : '') + '</b>' +
+        '<small>Succès «\u00a0' + esc(it.ach) + '\u00a0»\u00a0: ' + esc(it.how.charAt(0).toLowerCase() + it.how.slice(1)) + '</small>' +
+        (ok ? '' : '<span class="cos-bar"><i style="width:' + Math.round(100 * v / it.goal) + '%"></i></span><small class="cos-n">' + esc(shown) + '</small>') + '</span>' +
+        '<span class="cos-st">' + (ok ? (on ? 'Porté' : 'Porter') : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>') + '</span></button>');
+    }
+  }
+  box.innerHTML = parts.join('');
+  box.querySelectorAll('canvas.cos-cv').forEach(cv => cosPreview(cv, cv.dataset.id, { w: 58, h: 58 }));
+  box.querySelectorAll('.cos-card').forEach(b => b.addEventListener('click', () => {
+    const it = COS_BY[b.dataset.id];
+    if (!cosOk(it)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); Sfx.play('bump'); return; }
+    cosEquip(it.id);
+    Sfx.play('click');
+    renderCos();
+  }));
+  /* Vus : plus de pastille sur le bouton Profil (l'étiquette « Nouveau » reste jusqu'à la prochaine ouverture). */
+  const seen = COS.filter(it => cosOk(it) && Save.cosView.indexOf(it.id) < 0);
+  if (seen.length) { seen.forEach(it => Save.cosView.push(it.id)); store.set('cosView', Save.cosView); }
+  cosDot();
+}
+
+/* Fin de partie : « Nouveau cosmétique ! », avec un bouton pour le porter tout de suite. */
+function cosAnnounce(box, fresh) {
+  if (!box || !fresh.length) return;
+  box.replaceChildren(...fresh.slice(0, 3).map(it => {
+    const row = document.createElement('div');
+    row.className = 'cos-win';
+    row.innerHTML = '<canvas></canvas><span><b>Nouveau cosmétique !</b><small>' + esc(it.name) + ' · succès «\u00a0' + esc(it.ach) + '\u00a0»</small></span>' +
+      '<button type="button" class="btn small primary">Porter</button>';
+    cosPreview(row.querySelector('canvas'), it.id, { w: 46, h: 46 });
+    const btn = row.querySelector('button');
+    btn.addEventListener('click', () => {
+      if (Save.cos[it.slot] !== it.id) cosEquip(it.id);
+      btn.textContent = 'Porté ✓';
+      btn.disabled = true;
+      Sfx.play('click');
+    });
+    return row;
+  }));
+  box.hidden = false;
+  setTimeout(() => Sfx.play('record'), 700);
 }
 
 
@@ -4165,7 +4838,7 @@ function fxStart() {
     if (once('snmode')) toast('<b>Mort aux SNARNAQUES</b><small>Coupe-lui la route avec ton corps, ou coince-le contre un mur. Les premiers se font avoir facilement ; chaque prise les rend plus malins, rapporte plus et accélère tout de 2 %.</small>', { cls: 'dark', ms: 5200 });
   } else if (G.mode === 'duel') {
     Sfx.play('go');
-    showBanner('GO !', 'le dernier en vie gagne', 'duelrib', 1300);
+    showBanner('GO !', 'le plus de points gagne', 'duelrib', 1300);
   }
 }
 function fxAppleSpawn(a) {
@@ -4504,9 +5177,15 @@ function useIcon(el, id) { const u = el && el.querySelector('use'); if (u) u.set
 function uiReset() {
   UIS.hud = { score: -1, apples: -1, mult: 0, p: -1, label: '', clover: -1 };
   UIS.rivalSig = '';
+  UIS.vsbSig = '';
   const sn = G.mode === 'sn' && G.state !== 'menu', np = sn ? 3 : 10, pips = $('pips');
   document.body.classList.toggle('mode-sn', sn);
-  document.body.classList.toggle('mode-duel', G.mode === 'duel' && G.state !== 'menu');
+  const du = G.mode === 'duel' && G.state !== 'menu';
+  if (du !== document.body.classList.contains('mode-duel')) {
+    /* Le tableau des scores du 1v1 ajoute une ligne au bandeau : on recalcule la taille du plateau. */
+    document.body.classList.toggle('mode-duel', du);
+    resize();
+  }
   $('rival').classList.remove('lead', 'behind');
   $('applesChip').title = sn ? 'SNARNAQUES piégés' : 'Pommes mangées';
   pips.title = sn ? 'SNARNAQUES avant la prochaine vague' : 'Pommes avant la prochaine manche';
@@ -4627,13 +5306,17 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
   v: VERSION, date: '30 novembre 2026',
-  sum: 'Le 1v1 devient fluide et quasiment en temps réel.',
+  sum: 'Des cosmétiques à gagner avec des succès, et un 1v1 aux points, plus fluide.',
   parts: [
+    ['Cosmétiques', [
+      'Neuf accessoires : chapeau de fête, couronne de fleurs, couronne royale, lunettes de soleil, cœur ou étoile, nœud papillon, écharpe et guirlande lumineuse.',
+      'Ils se gagnent en réussissant des succès (jouer 15 parties, atteindre l’Hiver, croquer la pomme Blanche-Neige…), pas avec des points. Les plus beaux demandent les plus durs.',
+      'Un par emplacement (tête, yeux, cou et corps), à choisir dans Profil, section Cosmétiques.']],
     ['1v1 classé', [
-      'Les deux téléphones se parlent en direct (canal Supabase Realtime) : ton adversaire arrive en un dixième de seconde au lieu d’une demi-seconde.',
-      'Entre deux nouvelles, son serpent est prédit : il continue tout droit à sa vitesse, et se recale s’il a tourné. Il apparaît presque exactement là où il est.',
-      'Le fantôme est dessiné bien plus légèrement : le 1v1 est aussi fluide qu’une partie normale.',
-      'Si le canal direct ne passe pas, le jeu reprend automatiquement l’ancien système, avec un petit différé.']]
+      'Victoire aux points : quand l’un meurt, son score devient la cible. L’autre gagne dès qu’il la dépasse, et perd s’il meurt avant.',
+      'Sous le multiplicateur, les pseudos, les pommes et les points des deux joueurs, en direct.',
+      'Le fantôme adverse glisse aussi régulièrement que ton serpent.',
+      'Son trèfle, son invincibilité et les rochers qu’il n’a pas cassés apparaissent en fantôme.']]
   ]
 };
 function renderInfo() {
@@ -4710,6 +5393,8 @@ function finishRun() {
   G.result = res;
   setState('over');
   showOver(res, isPB);
+  $('overCos').hidden = true;
+  cosAnnounce($('overCos'), cosNews());
   if (Save.pseudo && res.score > 0) LB.submit(res);
 }
 /* Statistiques du compte, mises à jour à chaque fin de partie. */
@@ -5023,6 +5708,7 @@ function renderSkins() {
     });
     return b;
   }));
+  renderCos();   /* les aperçus des cosmétiques portent la peau choisie */
 }
 function renderProfile() {
   const best = Save.best.classic || 0, st = Save.stats, games = (Save.st.games.classic || 0) + (Save.st.games.sn || 0);
@@ -5117,7 +5803,8 @@ function bindUI() {
 /* =====================================================================
    1v1 CLASSÉ EN DIRECT — l'écran du mode, la file d'attente, le match,
    les animations. Deux joueurs de niveau proche, le même plateau au même
-   moment, chacun voit l'autre en fantôme : le dernier en vie gagne.
+   moment, chacun voit l'autre en fantôme. Victoire aux points : quand l'un meurt, son
+   score devient la cible, et l'autre gagne dès qu'il la dépasse.
    ===================================================================== */
 const DU = { me: null, at: 0, loadingMe: false, err: null, busy: false, q: null, ladder: null, ladderAt: 0, ladderErr: 0, news: {} };
 let L = null;   /* le match en cours */
@@ -5183,18 +5870,18 @@ function duelStat(id, res, ms, tier) {
 /* ---------- L'écran 1v1 ---------- */
 const DU_RULES = '<details class="du-rules"><summary>Comment ça marche</summary><ul>' +
   '<li><b>Match à mort en direct</b> contre un joueur de ton niveau, au même moment et sur le même plateau : mêmes pommes, mêmes rochers, mêmes calculs.</li>' +
-  '<li><b>Le dernier en vie gagne.</b> Le chrono de survie ne compte pas les pauses (calcul mental, Boucle) : si l’adversaire meurt à 1:42, tu gagnes dès que ton chrono dépasse 1:42.</li>' +
-  '<li>Ton adversaire apparaît en fantôme, avec environ une demi-seconde de retard. Vous ne pouvez pas vous percuter.</li>' +
-  '<li>Pas de pause : quitter l’appli plus de 15 secondes compte comme un abandon.</li>' +
+  '<li><b>Victoire aux points.</b> Quand l’un meurt, son score devient la cible : l’autre gagne dès qu’il la dépasse, et perd s’il meurt sans l’avoir dépassée. S’il a déjà plus de points, il gagne tout de suite.</li>' +
+  '<li>Ton adversaire apparaît en fantôme, en direct : son trèfle, son invincibilité et ses rochers aussi. Vous ne pouvez pas vous percuter.</li>' +
+  '<li>Pas de pause : quitter l’appli plus de 15 secondes, c’est comme mourir (abandon).</li>' +
   '<li><b>Divisions</b> : Bronze, Argent, Or, Platine et Diamant (1, 2 puis 3), puis Maître et Légende (400 PL en Maître). 100 PL pour monter.</li>' +
   '<li>Victoire : environ +20 PL (davantage si tu es classé sous ton vrai niveau, +5 en série de 3). Défaite : environ −20 PL. Les 5 premiers duels comptent double.</li>' +
   '</ul></details>';
 function histRow(x) {
   const R = { V: ['V', 'win', 'Victoire'], D: ['D', 'loss', 'Défaite'], N: ['N', 'draw', 'Égalité'], A: ['A', 'loss', 'Abandon'] }[x.result] || ['?', '', ''];
   const my = x.my_scores || [], op = x.opp_scores || [];
-  /* Les matchs en direct comparent les temps de survie ; les anciens duels, des scores par round. */
+  /* Les matchs en direct comparent les points ; les anciens duels, des scores par round. */
   const sc = x.my_ms !== null && x.my_ms !== undefined
-    ? '<span class="' + (x.my_ms > x.opp_ms ? 'w' : x.my_ms < x.opp_ms ? 'l' : '') + '">' + clock(x.my_ms) + ' contre ' + clock(x.opp_ms) + '</span>'
+    ? '<span class="' + (my[0] > op[0] ? 'w' : my[0] < op[0] ? 'l' : '') + '">' + fmt(my[0] || 0) + ' contre ' + fmt(op[0] || 0) + ' pts</span>'
     : my.map((s, i) => '<span class="' + (op[i] === undefined ? '' : s > op[i] ? 'w' : s < op[i] ? 'l' : '') + '">' + fmt(s) + '–' + (op[i] === undefined ? '?' : fmt(op[i])) + '</span>').join('');
   return '<li class="' + R[1] + (x.seen ? '' : ' new') + '"><b class="du-r" title="' + R[2] + '">' + R[0] + '</b>' +
     '<span class="du-vs">' + tierBadge(x.opp_tier || 0, 18) + '<span>' + esc(x.opp_pseudo || '?') + '<small>' + (x.result === 'A' ? 'abandon · ' : '') + (sc || R[2]) + '</small></span></span>' +
@@ -5418,7 +6105,7 @@ function dfxVs() {
   dfx('<div class="vs">' + card(Save.pseudo, me.tier, me.played ? tierOf(me.tier).name : 'Non classé', 'vs-me') +
     '<div class="vs-x"><span>VS</span></div>' +
     card(op.pseudo || '?', op.tier || 0, op.played ? tierOf(op.tier).name + (op.placement > 0 ? ' · placement' : '') : 'Non classé', 'vs-op') + '</div>' +
-    '<p class="vs-info">Même plateau, mêmes pommes : le dernier en vie gagne.</p>' +
+    '<p class="vs-info">Même plateau, mêmes pommes : quand l’un meurt, l’autre doit dépasser son score.</p>' +
     '<p class="vs-round">Départ dans</p><div class="vs-count" id="vsCount">…</div>', 'vsbox');
   Sfx.play('whoosh');
   setTimeout(() => { if (!$('duelfx').hidden) { Sfx.play('vs'); buzz(30); } }, 560);
@@ -5457,7 +6144,7 @@ function liveGo() {
     if (L !== me || me.done) return;
     const now = performance.now(), endgame = me.myDead !== null || me.oppDead !== null;
     const gap = liveFast() ? (endgame ? 300 : 1000) : 200;
-    if (now - me.lastTick >= gap || (me.myDead !== null && !me.deadTold) || (me.oppDead !== null && G.playMs > me.oppDead && !me.askedWin)) liveTick();
+    if (now - me.lastTick >= gap || (me.myDead !== null && !me.deadTold) || (me.oppDead !== null && G.score > me.oppScore && !me.askedWin)) liveTick();
   }, 50);
   liveTick();
 }
@@ -5482,10 +6169,11 @@ function liveRt(me, m) {
   const now = performance.now();
   me.rtIn = now;
   liveMerge(me, m.o || 0, m.t || '');
-  if ((m.ms || 0) >= me.oppMs) { me.oppMs = m.ms || 0; me.oppAt = now; }
+  oppClock(me, m.ms || 0, now);
   me.oppHold = m.st === 'q';
   if (m.iv) me.oppIv = m.iv;
   me.oppScore = m.sc || 0;
+  if (m.ap !== undefined) me.oppApples = m.ap;
   const wasDead = me.oppDead;
   if (m.d !== null && m.d !== undefined && me.oppDead === null) me.oppDead = m.d;
   liveFeed();
@@ -5505,7 +6193,7 @@ function liveSend() {
   me.rtScore = G.score;
   me.rtLast = now;
   if (me.myDead !== null) me.rtDead = true;
-  me.rt.send({ r: me.role, o: me.rtSent, t: r.s.slice(me.rtSent), ms: Math.round(me.myDead !== null ? me.myDead : G.playMs), sc: G.score,
+  me.rt.send({ r: me.role, o: me.rtSent, t: r.s.slice(me.rtSent), ms: Math.round(me.myDead !== null ? me.myDead : G.playMs), sc: G.score, ap: G.apples,
     d: me.myDead, st: hold ? 'q' : 'p', iv: Math.round(interval()) });
   me.rtSent = r.s.length;
 }
@@ -5519,7 +6207,7 @@ async function liveTick() {
   me.busy = true;
   me.lastTick = performance.now();
   if (me.myDead !== null) me.deadTold = true;
-  if (me.oppDead !== null && G.playMs > me.oppDead) me.askedWin = true;
+  if (me.oppDead !== null && G.score > me.oppScore) me.askedWin = true;
   const full = G.rec ? G.rec.s : '';
   try {
     const r = await LB.duel.tick(me.id, { ms: Math.round(me.myDead !== null ? me.myDead : G.playMs), score: G.score, dead: me.myDead,
@@ -5531,7 +6219,8 @@ async function liveTick() {
     liveMerge(me, op.from || 0, op.chunk || '');
     const wasDead = me.oppDead;
     /* La base peut être un peu en retard sur le canal direct : on garde la nouvelle la plus fraîche. */
-    if ((op.ms || 0) > me.oppMs) { me.oppMs = op.ms || 0; me.oppAt = performance.now(); if (!liveFast()) me.oppScore = op.score || 0; }
+    if ((op.ms || 0) > me.oppMs) oppClock(me, op.ms || 0, performance.now());
+    if (!liveFast() || (op.dead !== null && op.dead !== undefined)) me.oppScore = op.score || 0;
     if (op.dead !== null && op.dead !== undefined && me.oppDead === null) me.oppDead = op.dead;
     liveFeed();
     if (r.status !== 'live') { liveFinish(r.result || { void: true }); return; }
@@ -5544,10 +6233,10 @@ async function liveTick() {
   }
 }
 function liveOppDown() {
-  const behind = G.playMs < L.oppDead && L.myDead === null;
+  const lead = G.score > L.oppScore && L.myDead === null;
   Sfx.play('kill');
   buzz([20, 30, 20]);
-  showBanner(esc(L.opp.pseudo || 'Adversaire') + ' K.O. !', 'éliminé à ' + clockFine(L.oppDead) + (behind ? ' : tiens jusque-là !' : ''), behind ? 'hunt' : 'duelrib', 1700);
+  showBanner(esc(L.opp.pseudo || 'Adversaire') + ' K.O. !', L.myDead !== null ? 'à ' + fmt(L.oppScore) + ' pts' : lead ? 'tu as déjà plus de points !' : 'dépasse ' + fmt(L.oppScore) + ' pts pour gagner', lead ? 'duelrib' : 'hunt', 1800);
 }
 /* Ma mort (après l'animation) : j'attends l'arbitre, l'adversaire peut encore tomber avant mon temps. */
 function liveDeath() {
@@ -5559,14 +6248,14 @@ function liveDeath() {
   const st = Save.st;
   st.time = (st.time || 0) + me.myDead;
   store.set('st2', st);
-  dfx('<p class="rd-kicker">Éliminé</p><div class="rd-score"><b>' + clockFine(me.myDead) + '</b><small>de survie · ' + fmt(G.score) + ' pts</small></div>' +
-    '<div class="radar small"><i></i><i></i><b>' + tierBadge(me.opp.tier || 0, 34) + '</b></div><p class="dfx-p" id="waitOpp">' + esc(me.opp.pseudo || 'Ton adversaire') + ' est encore en vie…</p>', 'search');
+  const name = esc(me.opp.pseudo || 'Ton adversaire');
+  dfx('<p class="rd-kicker">Éliminé</p><div class="rd-score"><b>' + fmt(G.score) + '</b><small>pts · ' + plural(G.apples, 'pomme') + ' · ' + clock(me.myDead) + '</small></div>' +
+    '<div class="radar small"><i></i><i></i><b>' + tierBadge(me.opp.tier || 0, 34) + '</b></div><p class="dfx-p" id="waitOpp">' + name + ' joue encore…</p>', 'search');
   me.waitTimer = setInterval(() => {
     const el = $('waitOpp');
     if (!el || L !== me || me.done) { clearInterval(me.waitTimer); return; }
-    const t = me.oppDead !== null ? me.oppDead : me.oppMs + (performance.now() - me.oppAt);
-    el.textContent = me.oppDead !== null ? esc(me.opp.pseudo || 'Ton adversaire') + ' est éliminé à ' + clockFine(me.oppDead) + '…'
-      : esc(me.opp.pseudo || 'Ton adversaire') + ' tient encore : ' + clock(t) + (t < me.myDead ? ' (il doit passer ' + clock(me.myDead) + ')' : '');
+    el.textContent = me.oppDead !== null ? (me.opp.pseudo || 'Ton adversaire') + ' est éliminé avec ' + fmt(me.oppScore) + ' pts…'
+      : (me.opp.pseudo || 'Ton adversaire') + ' a ' + fmt(me.oppScore) + ' pts : il doit dépasser ' + fmt(G.score) + ' avant de mourir.';
   }, 250);
   liveTick();
 }
@@ -5583,7 +6272,10 @@ function liveFinish(res) {
     return;
   }
   duelStat(me.id, res.res, res.my_ms, res.tier);
+  const first = me.myDead !== null && (me.oppDead === null || me.myDead < me.oppDead);
   const why = res.reason === 'abandon' ? (res.res === 'V' ? (me.opp.pseudo || 'Ton adversaire') + ' a quitté le match.' : 'Plus de 15 s sans nouvelles : abandon.')
+    : res.reason === 'points' ? (res.res === 'V' ? (first ? (me.opp.pseudo || 'Ton adversaire') + ' n’a pas dépassé ton score.' : 'Tu as dépassé son score !')
+                                                : (first ? (me.opp.pseudo || 'Ton adversaire') + ' a dépassé ton score.' : 'Tu n’as pas dépassé son score à temps.'))
     : res.reason === 'ensemble' ? 'Éliminés presque en même temps : le score a départagé.'
     : res.reason === 'chrono' ? '20 minutes chacun : le score a départagé.' : '';
   dfxEnd({ result: res.res === 'A' ? 'D' : res.res, opp: me.opp.pseudo || '?', why, myMs: res.my_ms, oppMs: res.opp_ms, myScore: res.my_score, oppScore: res.opp_score,
@@ -5599,10 +6291,10 @@ function liveStop() {
 }
 function dfxEnd(o) {
   const R = { V: ['Victoire', 'win'], D: ['Défaite', 'loss'], N: ['Égalité', 'draw'] }[o.result] || ['Fin', 'draw'];
-  const row = (who, ms, sc, cls) => '<li class="' + cls + '"><span>' + esc(who) + '</span><b>' + clockFine(ms || 0) + '</b><i>·</i><b>' + fmt(sc || 0) + '<small> pts</small></b></li>';
+  const row = (who, ms, sc, cls) => '<li class="' + cls + '"><span>' + esc(who) + '</span><b>' + fmt(sc || 0) + '<small> pts</small></b><i>·</i><b class="t">' + clock(ms || 0) + '</b></li>';
   const box = dfx('<div class="end-stamp ' + R[1] + '"><span>' + R[0] + '</span></div>' +
     '<p class="end-vs">contre <b>' + esc(o.opp) + '</b></p>' +
-    '<ol class="end-rounds">' + row('Toi', o.myMs, o.myScore, o.myMs > o.oppMs ? 'w' : o.myMs < o.oppMs ? 'l' : 'd') + row(o.opp, o.oppMs, o.oppScore, o.oppMs > o.myMs ? 'w' : o.oppMs < o.myMs ? 'l' : 'd') + '</ol>' +
+    '<ol class="end-rounds">' + row('Toi', o.myMs, o.myScore, o.result === 'V' ? 'w' : o.result === 'D' ? 'l' : 'd') + row(o.opp, o.oppMs, o.oppScore, o.result === 'D' ? 'w' : o.result === 'V' ? 'l' : 'd') + '</ol>' +
     (o.why ? '<p class="dfx-small end-why">' + esc(o.why) + '</p>' : '') +
     duelCard(o.t0, o.lp0, true, '<b class="lp-delta ' + (o.delta >= 0 ? 'up' : 'down') + '">±0 PL</b>') +
     '<p class="end-note"></p>' +
@@ -5619,27 +6311,40 @@ function dfxEnd(o) {
   dfxOn('btnEndAgain', () => { dfxHide(); duelSearch(); });
   dfxOn('btnEndScreen', duelBackToScreen);
   dfxOn('btnEndMenu', duelToMenu);
+  /* Un succès réussi (5 victoires…) : le nouveau cosmétique, à porter tout de suite. */
+  const fresh = cosNews(), act = box.querySelector('.dfx-actions');
+  if (fresh.length && act) { const d = document.createElement('div'); d.className = 'over-cos'; act.before(d); cosAnnounce(d, fresh); }
 }
 
-/* ---------- Pendant le match : chrono de survie et pastille de l'adversaire ---------- */
+/* ---------- Pendant le match : le tableau des scores (pseudos, pommes, points) ---------- */
 function duelHud() {
   const L0 = G.live;
   if (!L0) return;
-  const my = G.playMs, od = L0.oppDead, behind = od !== null && my < od && L0.myDead === null;
-  const label = (behind ? 'T' : 'S') + clock(behind ? od - my + 999 : my);
+  const opAp = Math.max(L0.oppApples || 0, (L0.g && L0.g.apples) || 0);
+  const od = L0.oppDead, md = L0.myDead, need = L0.oppScore + 1 - G.score;
+  const mid = od !== null && md === null ? (need > 0 ? '<b>+' + fmt(need) + '</b><small>pour gagner</small>' : '<b>✓</b><small>gagné</small>')
+    : md !== null && od === null ? '<b>K.O.</b><small>tu attends</small>' : '<b>VS</b>';
+  const label = 'D' + G.manche + '|' + clock(G.playMs);
   if (label !== UIS.hud.label) {
     UIS.hud.label = label;
-    $('mancheName').innerHTML = '<span class="rd">' + (behind ? 'Tiens' : '1v1') + '</span><span class="tm' + (behind ? ' hurry' : '') + '">' + label.slice(1) + '</span>';
+    $('mancheName').innerHTML = 'Manche ' + G.manche + '<span class="tm">' + clock(G.playMs) + '</span>';
   }
-  const t = od !== null ? od : L0.oppMs + (performance.now() - L0.oppAt), el = $('rival');
-  const sig = (od !== null ? 'K' : 'A') + clock(t) + (L0.opp.pseudo || '');
-  if (sig === UIS.rivalSig) return;
-  UIS.rivalSig = sig;
-  $('rivalRank').textContent = od !== null ? 'K.O.' : 'en vie';
-  $('rivalText').textContent = (L0.opp.pseudo || 'Adversaire') + ' · ' + clock(t);
-  el.classList.toggle('lead', od !== null);
-  el.classList.remove('behind');
-  el.hidden = false;
+  const sig = [Save.pseudo, G.apples, G.score, L0.opp.pseudo, opAp, L0.oppScore, od === null ? 0 : 1, md === null ? 0 : 1, mid].join('|');
+  if (sig === UIS.vsbSig) return;
+  UIS.vsbSig = sig;
+  $('vsbMeName').textContent = Save.pseudo || 'Toi';
+  $('vsbMeAp').textContent = fmt(G.apples);
+  $('vsbMePts').textContent = fmt(G.score);
+  $('vsbOpName').textContent = L0.opp.pseudo || 'Adversaire';
+  $('vsbOpAp').textContent = fmt(opAp);
+  $('vsbOpPts').textContent = fmt(L0.oppScore);
+  $('vsbMid').innerHTML = mid;
+  const b = $('vsb');
+  b.classList.toggle('me-lead', G.score > L0.oppScore);
+  b.classList.toggle('op-lead', L0.oppScore > G.score);
+  b.classList.toggle('op-ko', od !== null);
+  b.classList.toggle('me-ko', md !== null);
+  b.hidden = false;
 }
 
 /* ---------- Le classement 1v1 (par division, puis PL) ---------- */
@@ -6266,6 +6971,7 @@ function boot() {
   document.body.classList.toggle('touch', !!touch);
   applySettings();
   $('verN').textContent = 'v' + VERSION;
+  cosDot();
   drawRays();
   setState('menu');
   resize();
@@ -6293,6 +6999,7 @@ function boot() {
       surroundWithSnails, occSet, setTheme, startEvent, die, fatal, hitAt, interval, finishRun, addScore, uiScoreChanged,
       snSpawn, startLoop, safeSpot, spawnApple, Rib, PTS, THEMES, themeIdx,
       DU, TIERS, duelSearch, duelCancel, duelRefreshMe, openDuel, duelKinds, ghostParse, ghostInit, ghostUpdate, recEnd, dfxEnd, tierBadge, liveTick,
+      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf,
       get L() { return L; },
       get R() { return R; },
       force(...kinds) { G.force.push(...kinds); },
