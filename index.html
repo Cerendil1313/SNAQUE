@@ -498,27 +498,94 @@ body.mode-duel #btnPause{visibility:hidden}
 .cos-win .btn{padding:8px 12px}
 @keyframes cosPop{from{transform:scale(.6);opacity:0}}
 #btnProfile{position:relative}
-/* Le tableau des scores du 1v1, sous le multiplicateur */
-.vsb{display:none}
-body.mode-duel .vsb{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:8px;
-  width:min(100%,340px);margin-top:-2px;padding:4px 10px 5px;border:2.5px solid var(--ink);border-radius:16px;background:var(--cream);box-shadow:0 3px 0 var(--ink)}
-.vsb-p{min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1;transition:opacity .3s}
-.vsb-p.me{align-items:flex-end}
-.vsb-p.op{align-items:flex-start}
-.vsb-p>b{max-width:100%;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vsb-p.op>b{color:#5B3CC4}
-.vsb-p>span{display:flex;align-items:center;gap:6px}
-.vsb-p i{display:flex;align-items:center;gap:2px;font-style:normal;font-weight:800;font-size:12px}
-.vsb-p i svg{width:13px;height:13px;fill:var(--red);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
-.vsb-p em{font-style:normal}
-.vsb-p strong{font-family:var(--display);font-weight:400;font-size:17px;line-height:1;padding:1px 6px 2px;border-radius:999px;border:2px solid transparent;transition:background .2s}
-.vsb.me-lead .me strong,.vsb.op-lead .op strong{background:var(--gold);border-color:var(--ink)}
+/* 1v1 (1.4) : bandeau justifié. Colonne de gauche : score, manche et chrono, pommes de la manche.
+   À droite, sur toute la largeur : la barre des scores, puis le tableau et le multiplicateur. */
+.vsbar,.vsb{display:none}
+body.mode-duel #hud{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"score bar bar" "sub card combo";column-gap:10px;row-gap:7px;align-items:center}
+body.mode-duel .hud-left{grid-area:score;align-self:center}
+body.mode-duel .combo{grid-area:combo;transform-origin:100% 50%}   /* réduit (×1), il reste calé à droite */
+body.mode-duel .hud-row2{grid-area:sub;display:block;min-height:0;align-self:center}
+body.mode-duel .hud-sub{display:grid;grid-template-columns:auto auto;grid-template-areas:"nm nm" "pp cl";justify-content:start;align-items:center;column-gap:7px;row-gap:6px}
+body.mode-duel #mancheName{grid-area:nm}
+body.mode-duel #pips{grid-area:pp}
+body.mode-duel .hud-right{display:none}
+/* Le trèfle rejoint la colonne de gauche, au bout des pommes de la manche (le jeu l'y déplace). */
+body.mode-duel #clover{grid-area:cl;width:22px;height:22px;border-width:2.5px;box-shadow:0 2px 0 var(--ink)}
+body.mode-duel #clover svg{width:14px;height:14px}
+body.mode-duel #clover.off{visibility:hidden}
+/* La barre des scores : vert pour moi, violet pour l'adversaire ; la frontière glisse vers celui qui a le moins de points. */
+body.mode-duel .vsbar{grid-area:bar;display:block;position:relative;height:20px;--p:.5;--s:1}
+.vsbar-track{position:absolute;inset:0;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#7B5CF0;box-shadow:0 3px 0 var(--ink)}
+.vsbar-track>i{position:absolute;inset:0;overflow:hidden}
+.vsbar-track>i>i{position:absolute;top:0;bottom:0;left:-24px;right:-24px;animation:vsbarL 1.1s linear infinite}
+.vsbar-op>i{background:repeating-linear-gradient(-55deg,#8C6BFF 0 7px,#A88EFF 7px 14px)}
+.vsbar-me{clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0)}
+.vsbar-me>i{background:repeating-linear-gradient(55deg,#2FCB7A 0 7px,#5FE39E 7px 14px);animation-name:vsbarR}
+.vsbar-track::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:999px;background:rgba(255,255,255,.42);pointer-events:none}
+@keyframes vsbarR{from{transform:translateX(-17.1px)}to{transform:translateX(0)}}
+@keyframes vsbarL{from{transform:translateX(0)}to{transform:translateX(-17.1px)}}
+.vsbar-cl{position:absolute;top:2.5px;bottom:2.5px;left:2.5px;right:2.5px;transform:translateX(calc(var(--p) * 100%));pointer-events:none}
+.vsbar-line{position:absolute;left:-2px;top:0;bottom:0;width:4px;background:#FFFDF6;box-shadow:0 0 0 1.5px rgba(42,27,61,.55)}
+.vsbar-spark{position:absolute;left:0;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  background:radial-gradient(circle,#FFFFFF 0 16%,rgba(255,240,170,.95) 26%,rgba(255,206,64,.55) 44%,rgba(255,206,64,0) 68%);
+  transform:scale(var(--s));animation:vsbarSpark .7s ease-in-out infinite alternate}
+.vsbar-spark::before,.vsbar-spark::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;margin:-1.5px 0 0 -11px;border-radius:2px;background:#FFFFFF;opacity:.9;transform:rotate(45deg);animation:vsbarRay 1.4s linear infinite}
+.vsbar-spark::after{transform:rotate(-45deg);animation-delay:-.7s}
+@keyframes vsbarSpark{from{opacity:.75;filter:brightness(1)}to{opacity:1;filter:brightness(1.25)}}
+@keyframes vsbarRay{0%{transform:rotate(45deg) scaleX(.35)}50%{transform:rotate(135deg) scaleX(1)}100%{transform:rotate(225deg) scaleX(.35)}}
+.vsbar.me-ko .vsbar-me,.vsbar.op-ko .vsbar-op{filter:saturate(.3) brightness(1.08)}
+/* Le tableau, justifié : pseudos en haut contre les bords ; en dessous, les pommes contre les bords et
+   les points contre le milieu ; l'état (VS, +N pour gagner…) au centre. Sur une carte étroite (téléphone),
+   chaque moitié s'empile : pseudo, points, pommes, toujours contre le bord. */
+body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;
+  min-width:0;padding:5px 12px 6px;border:2.5px solid var(--ink);border-radius:18px;background:var(--cream);box-shadow:0 3px 0 var(--ink);container-type:inline-size}
+.vsb-p{min-width:0;display:grid;align-items:center;column-gap:8px;row-gap:3px;line-height:1.1;transition:opacity .3s}
+.vsb-p.me{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"n n" "ap pts"}
+.vsb-p.op{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "pts ap"}
+.vsb-n{grid-area:n;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsb-p.me .vsb-n{color:#13804B}
+.vsb-p.op .vsb-n{color:#5B3CC4;text-align:right}
+.vsb-ap{grid-area:ap;display:flex;align-items:center;gap:3px;font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
+.vsb-p.op .vsb-ap{justify-self:end}
+.vsb-ap svg{width:14px;height:14px;fill:var(--red);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.vsb-ap em{font-style:normal}
+.vsb-pts{grid-area:pts;font-family:var(--display);font-weight:400;font-size:20px;line-height:1;padding:1px 7px 2px;border-radius:999px;border:2px solid transparent;white-space:nowrap;transition:background .2s}
+.vsb-p.me .vsb-pts{justify-self:end;margin-right:-5px}
+.vsb-p.op .vsb-pts{justify-self:start;margin-left:-5px}
+.vsb.me-lead .me .vsb-pts,.vsb.op-lead .op .vsb-pts{background:var(--gold);border-color:var(--ink)}
 .vsb.me-ko .me,.vsb.op-ko .op{opacity:.45}
 .vsb-mid{display:flex;flex-direction:column;align-items:center;line-height:1}
-.vsb-mid b{font-family:var(--display);font-weight:400;font-size:13px;padding:4px 6px 5px;border-radius:999px;background:var(--ink);color:var(--cream)}
-.vsb-mid small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;white-space:nowrap}
+.vsb-mid b{display:grid;place-items:center;min-width:30px;height:30px;padding:0 6px;font-family:var(--display);font-weight:400;font-size:13.5px;border-radius:999px;background:var(--ink);color:var(--cream);white-space:nowrap}
+.vsb-mid small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px;white-space:nowrap}
 .vsb.op-ko:not(.me-ko) .vsb-mid b{background:var(--red)}
 .vsb.op-ko.me-lead:not(.me-ko) .vsb-mid b{background:var(--leaf)}
+@container (max-width:290px){
+  .vsb-p.me,.vsb-p.op{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "pts" "ap";row-gap:2px}
+  /* Le chiffre s'aligne sur le pseudo et les pommes ; la pastille dorée du meneur déborde un peu dans la marge. */
+  .vsb-p.me .vsb-pts{justify-self:start;margin:0 0 0 -4px}
+  .vsb-p.op .vsb-pts{justify-self:end;margin:0 -4px 0 0}
+  .vsb-n{font-size:12px}
+  .vsb-ap{font-size:11.5px}
+  .vsb-ap svg{width:12px;height:12px}
+  .vsb-pts{font-size:clamp(13px,10.5cqi,18px);padding:0 5px 1px;border-width:1.5px}
+  .vsb-mid b{min-width:26px;height:26px;font-size:12px;padding:0 5px}
+  .vsb-mid small{font-size:8px}
+}
+@container (max-width:190px){
+  .vsb-n{font-size:11px}
+  .vsb-mid b{min-width:22px;height:22px;font-size:10.5px;padding:0 4px}
+  .vsb-mid small{display:none}
+}
+/* Petits téléphones : le multiplicateur remonte à côté de la barre, le tableau prend toute la largeur. */
+@media (max-width:370px){
+  body.mode-duel #hud{grid-template-areas:"score bar combo" "sub card card"}
+}
+@media (max-width:400px){
+  body.mode-duel #hud{column-gap:7px;row-gap:6px}
+  body.mode-duel .vsbar{height:16px}
+  body.mode-duel .vsb{padding:4px 8px 5px;border-radius:15px;column-gap:6px}
+}
+@media (prefers-reduced-motion:reduce){.vsbar-track>i>i,.vsbar-spark,.vsbar-spark::before,.vsbar-spark::after{animation:none}}
 .rib.duelrib{--c1:#C4AEFF;--c2:#A98BFF}.rib.duelrib .rib-sub{background:#5B3CC4}
 .duel-panel{width:min(460px,100%)}
 .du-card{display:flex;align-items:center;gap:12px;padding:11px 14px 12px;margin:6px 0 4px;border:3px solid var(--ink);border-radius:22px;background:var(--white);box-shadow:0 5px 0 var(--ink);position:relative;overflow:hidden;text-align:left}
@@ -666,10 +733,14 @@ body.mode-duel .vsb{grid-column:1/-1;justify-self:center;display:grid;grid-templ
       <div class="clover off" id="clover" title="Trèfle : il te sauve une fois"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.500V21" fill="none" stroke="#2A1B3D" stroke-width="2.400" stroke-linecap="round"/><g fill="#4FB83C" stroke="#2A1B3D" stroke-width="2" stroke-linejoin="round"><circle cx="8" cy="7.500" r="4"/><circle cx="16" cy="7.500" r="4"/><circle cx="8" cy="14.500" r="4"/><circle cx="16" cy="14.500" r="4"/></g><circle cx="12" cy="11" r="2.600" fill="#4FB83C"/></svg></div>
       <button class="iconbtn" id="btnPause" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
     </div>
+    <div class="vsbar" id="vsbar" aria-hidden="true">
+      <div class="vsbar-track"><i class="vsbar-op"><i></i></i><i class="vsbar-me"><i></i></i></div>
+      <div class="vsbar-cl"><i class="vsbar-line"></i><i class="vsbar-spark"></i></div>
+    </div>
     <div class="vsb" id="vsb" aria-label="Score du 1v1">
-      <div class="vsb-p me"><b id="vsbMeName">Toi</b><span><i title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbMeAp">0</em></i><strong id="vsbMePts" title="Points">0</strong></span></div>
+      <div class="vsb-p me"><b class="vsb-n" id="vsbMeName">Toi</b><i class="vsb-ap" title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbMeAp">0</em></i><strong class="vsb-pts" id="vsbMePts" title="Points">0</strong></div>
       <div class="vsb-mid" id="vsbMid"><b>VS</b></div>
-      <div class="vsb-p op"><b id="vsbOpName">Adversaire</b><span><strong id="vsbOpPts" title="Points">0</strong><i title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbOpAp">0</em></i></span></div>
+      <div class="vsb-p op"><b class="vsb-n" id="vsbOpName">Adversaire</b><i class="vsb-ap" title="Pommes mangées"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg><em id="vsbOpAp">0</em></i><strong class="vsb-pts" id="vsbOpPts" title="Points">0</strong></div>
     </div>
     <div class="hud-row2">
       <div class="hud-sub"><span class="pips" id="pips" title="Pommes avant la prochaine manche"></span><span id="mancheName">Manche 1</span></div>
@@ -895,7 +966,7 @@ body.mode-duel .vsb{grid-column:1/-1;justify-self:center;display:grid;grid-templ
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.1</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -924,7 +995,7 @@ body.mode-duel .vsb{grid-column:1/-1;justify-self:center;display:grid;grid-templ
 
 <script>
 /* =====================================================================
-   Snaque — version 1.3
+   Snaque — version 1.3.1
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -946,7 +1017,7 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.3';
+const VERSION = '1.3.1';
 const COLS = 17, ROWS = 15;
 const T = {
   TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
@@ -5178,12 +5249,16 @@ function uiReset() {
   UIS.hud = { score: -1, apples: -1, mult: 0, p: -1, label: '', clover: -1 };
   UIS.rivalSig = '';
   UIS.vsbSig = '';
+  UIS.vbP = undefined; UIS.vbShown = undefined; UIS.vbS = 0; UIS.vbSv = ''; UIS.opShown = undefined;
   const sn = G.mode === 'sn' && G.state !== 'menu', np = sn ? 3 : 10, pips = $('pips');
   document.body.classList.toggle('mode-sn', sn);
   const du = G.mode === 'duel' && G.state !== 'menu';
   if (du !== document.body.classList.contains('mode-duel')) {
     /* Le tableau des scores du 1v1 ajoute une ligne au bandeau : on recalcule la taille du plateau. */
     document.body.classList.toggle('mode-duel', du);
+    /* En 1v1, le trèfle passe dans la colonne de gauche (au bout des pommes de la manche). */
+    const cl = $('clover'), home = du ? $('pips').parentNode : $('btnPause').parentNode;
+    if (cl.parentNode !== home) { if (du) home.appendChild(cl); else home.insertBefore(cl, $('btnPause')); }
     resize();
   }
   $('rival').classList.remove('lead', 'behind');
@@ -5211,7 +5286,7 @@ function uiHud(dt) {
     const n = sn ? G.kills % 3 : G.mancheIn, kids = $('pips').children;
     for (let i = 0; i < kids.length; i++) kids[i].classList.toggle('on', i < n);
   }
-  if (G.mode === 'duel') duelHud();
+  if (G.mode === 'duel') duelHud(dt);
   else {
     const label = sn ? 'Vague ' + G.wave + '|vitesse +' + (2 * G.kills) + ' %' : 'Manche ' + G.manche + '|' + themeLabel();
     if (label !== h.label) {
@@ -5305,18 +5380,15 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
-  v: VERSION, date: '30 novembre 2026',
-  sum: 'Des cosmétiques à gagner avec des succès, et un 1v1 aux points, plus fluide.',
+  v: VERSION, date: '1er décembre 2026',
+  sum: 'Le bandeau du 1v1 est réorganisé, avec une barre des scores animée.',
   parts: [
-    ['Cosmétiques', [
-      'Neuf accessoires : chapeau de fête, couronne de fleurs, couronne royale, lunettes de soleil, cœur ou étoile, nœud papillon, écharpe et guirlande lumineuse.',
-      'Ils se gagnent en réussissant des succès (jouer 15 parties, atteindre l’Hiver, croquer la pomme Blanche-Neige…), pas avec des points. Les plus beaux demandent les plus durs.',
-      'Un par emplacement (tête, yeux, cou et corps), à choisir dans Profil, section Cosmétiques.']],
     ['1v1 classé', [
-      'Victoire aux points : quand l’un meurt, son score devient la cible. L’autre gagne dès qu’il la dépasse, et perd s’il meurt avant.',
-      'Sous le multiplicateur, les pseudos, les pommes et les points des deux joueurs, en direct.',
-      'Le fantôme adverse glisse aussi régulièrement que ton serpent.',
-      'Son trèfle, son invincibilité et les rochers qu’il n’a pas cassés apparaissent en fantôme.']]
+      'En haut, une barre des scores : ta couleur à gauche, celle de l’adversaire à droite. La frontière glisse en douceur vers celui qui a le moins de points.',
+      'Le tableau remplit toute sa carte : pseudos, pommes et points calés contre les bords.',
+      'Le multiplicateur passe à droite du tableau, et le trèfle à côté des pommes de la manche.']],
+    ['Rappel de la 1.3', [
+      'Des cosmétiques à gagner avec des succès (Profil), et le 1v1 se joue aux points.']]
   ]
 };
 function renderInfo() {
@@ -6317,11 +6389,32 @@ function dfxEnd(o) {
 }
 
 /* ---------- Pendant le match : le tableau des scores (pseudos, pommes, points) ---------- */
-function duelHud() {
+function duelHud(dt) {
   const L0 = G.live;
   if (!L0) return;
   const opAp = Math.max(L0.oppApples || 0, (L0.g && L0.g.apples) || 0);
   const od = L0.oppDead, md = L0.myDead, need = L0.oppScore + 1 - G.score;
+  /* La barre : la frontière glisse en douceur vers la part de points de chacun (au milieu à égalité). */
+  const bar = $('vsbar'), target = clamp((G.score + 30) / (G.score + L0.oppScore + 60), 0.04, 0.96);
+  if (UIS.vbP === undefined) UIS.vbP = 0.5;
+  const before = UIS.vbP, k = REDUCED ? 1 : 1 - Math.exp(-(dt || 16) / 280);
+  UIS.vbP += (target - UIS.vbP) * k;
+  if (Math.abs(UIS.vbP - target) < 0.0004) UIS.vbP = target;
+  if (UIS.vbP !== UIS.vbShown) {
+    UIS.vbShown = UIS.vbP;
+    bar.style.setProperty('--p', UIS.vbP.toFixed(4));
+  }
+  /* L'étincelle grossit quand la frontière bouge. */
+  const sp = Math.min(0.9, Math.abs(UIS.vbP - before) / Math.max(1, dt || 16) * 260);
+  UIS.vbS = (UIS.vbS || 0) + (sp - (UIS.vbS || 0)) * 0.2;
+  const sv = (1 + UIS.vbS).toFixed(2);
+  if (sv !== UIS.vbSv) { UIS.vbSv = sv; bar.style.setProperty('--s', sv); }
+  /* Les points de l'adversaire défilent comme les miens. */
+  if (UIS.opShown === undefined) UIS.opShown = L0.oppScore;
+  if (UIS.opShown !== L0.oppScore) {
+    const d = L0.oppScore - UIS.opShown, stepv = Math.max(1, Math.ceil(Math.abs(d) * Math.min(1, (dt || 16) * 0.014)));
+    UIS.opShown = Math.abs(d) <= stepv ? L0.oppScore : UIS.opShown + Math.sign(d) * stepv;
+  }
   const mid = od !== null && md === null ? (need > 0 ? '<b>+' + fmt(need) + '</b><small>pour gagner</small>' : '<b>✓</b><small>gagné</small>')
     : md !== null && od === null ? '<b>K.O.</b><small>tu attends</small>' : '<b>VS</b>';
   const label = 'D' + G.manche + '|' + clock(G.playMs);
@@ -6329,22 +6422,22 @@ function duelHud() {
     UIS.hud.label = label;
     $('mancheName').innerHTML = 'Manche ' + G.manche + '<span class="tm">' + clock(G.playMs) + '</span>';
   }
-  const sig = [Save.pseudo, G.apples, G.score, L0.opp.pseudo, opAp, L0.oppScore, od === null ? 0 : 1, md === null ? 0 : 1, mid].join('|');
+  const sig = [Save.pseudo, G.apples, G.shown, L0.opp.pseudo, opAp, UIS.opShown, G.score > L0.oppScore ? 1 : L0.oppScore > G.score ? 2 : 0, od === null ? 0 : 1, md === null ? 0 : 1, mid].join('|');
   if (sig === UIS.vsbSig) return;
   UIS.vsbSig = sig;
   $('vsbMeName').textContent = Save.pseudo || 'Toi';
   $('vsbMeAp').textContent = fmt(G.apples);
-  $('vsbMePts').textContent = fmt(G.score);
+  $('vsbMePts').textContent = fmt(G.shown);
   $('vsbOpName').textContent = L0.opp.pseudo || 'Adversaire';
   $('vsbOpAp').textContent = fmt(opAp);
-  $('vsbOpPts').textContent = fmt(L0.oppScore);
+  $('vsbOpPts').textContent = fmt(UIS.opShown);
   $('vsbMid').innerHTML = mid;
-  const b = $('vsb');
-  b.classList.toggle('me-lead', G.score > L0.oppScore);
-  b.classList.toggle('op-lead', L0.oppScore > G.score);
-  b.classList.toggle('op-ko', od !== null);
-  b.classList.toggle('me-ko', md !== null);
-  b.hidden = false;
+  for (const el of [$('vsb'), bar]) {
+    el.classList.toggle('me-lead', G.score > L0.oppScore);
+    el.classList.toggle('op-lead', L0.oppScore > G.score);
+    el.classList.toggle('op-ko', od !== null);
+    el.classList.toggle('me-ko', md !== null);
+  }
 }
 
 /* ---------- Le classement 1v1 (par division, puis PL) ---------- */
