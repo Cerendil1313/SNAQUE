@@ -966,7 +966,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.1</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.2</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -995,7 +995,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
 
 <script>
 /* =====================================================================
-   Snaque — version 1.3.1
+   Snaque — version 1.3.2
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -1017,7 +1017,7 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const COLS = 17, ROWS = 15;
 const T = {
   TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
@@ -4372,25 +4372,29 @@ function render(dt) {
    vent, les lunettes sur les yeux, le reste le long du corps.
    ===================================================================== */
 const COS_SLOTS = [{ id: 'tete', name: 'Tête' }, { id: 'yeux', name: 'Yeux' }, { id: 'corps', name: 'Cou et corps' }];
+/* 1.3.2 : succès bien plus longs, pour tout avoir vers 3 heures de jeu (réglés sur un joueur moyen :
+   environ 1 000 pommes, 30 calculs réussis, 30 trèfles et 40 combos ×5 par heure de jeu). */
+const cosMin = s => Math.floor((s.time || 0) / 60000);
+const cosHours = v => v >= 60 ? Math.floor(v / 60) + ' h' + (v % 60 ? ' ' + String(v % 60).padStart(2, '0') : '') : v + ' min';
 const COS = [
-  { id: 'fete', slot: 'tete', lv: 1, name: 'Chapeau de fête', ach: 'Habitué', how: 'Jouer 15 parties', goal: 15,
-    cur: s => (s.games.classic || 0) + (s.games.sn || 0) + (s.duel.n || 0) },
-  { id: 'fleurs', slot: 'tete', lv: 2, name: 'Couronne de fleurs', ach: 'Bonne nuit', how: 'Atteindre la Nuit (manche 4) en classique', goal: 4,
-    cur: s => s.manche || 1, unit: v => 'manche ' + v },
-  { id: 'couronne', slot: 'tete', lv: 3, name: 'Couronne royale', ach: 'Blanche-Neige', how: 'Croquer la pomme Blanche-Neige', goal: 1,
+  { id: 'fete', slot: 'tete', lv: 1, name: 'Chapeau de fête', ach: 'Habitué', how: 'Jouer 1 heure en tout (tous modes)', goal: 60,
+    cur: cosMin, unit: cosHours },
+  { id: 'fleurs', slot: 'tete', lv: 2, name: 'Couronne de fleurs', ach: 'Gourmand', how: 'Manger 1 500 pommes en classique', goal: 1500,
+    cur: s => s.apples || 0 },
+  { id: 'couronne', slot: 'tete', lv: 3, name: 'Couronne royale', ach: 'Blanche-Neige', how: 'Croquer la pomme Blanche-Neige (elle vient à 5 000 points)', goal: 1,
     cur: s => s.white || 0 },
-  { id: 'soleil', slot: 'yeux', lv: 1, name: 'Lunettes de soleil', ach: 'En feu', how: 'Atteindre le combo ×5', goal: 5,
-    cur: s => s.combo || 1, unit: v => '×' + v },
-  { id: 'coeur', slot: 'yeux', lv: 2, name: 'Lunettes cœur', ach: 'Duelliste', how: 'Gagner 5 matchs en 1v1', goal: 5,
+  { id: 'soleil', slot: 'yeux', lv: 1, name: 'Lunettes de soleil', ach: 'En feu', how: 'Atteindre le combo ×5 40 fois', goal: 40,
+    cur: s => s.combo5 || 0 },
+  { id: 'coeur', slot: 'yeux', lv: 2, name: 'Lunettes cœur', ach: 'Duelliste', how: 'Gagner 10 matchs en 1v1', goal: 10,
     cur: s => s.duel.w || 0 },
-  { id: 'etoile', slot: 'yeux', lv: 3, name: 'Lunettes étoile', ach: 'Fléau des SNARNAQUES', how: 'En piéger 10 en une seule partie', goal: 10,
+  { id: 'etoile', slot: 'yeux', lv: 3, name: 'Lunettes étoile', ach: 'Fléau des SNARNAQUES', how: 'En piéger 12 en une seule partie', goal: 12,
     cur: s => s.killsBest || 0 },
-  { id: 'noeud', slot: 'corps', lv: 1, name: 'Nœud papillon', ach: 'Matheux', how: 'Réussir 10 calculs mentaux', goal: 10,
+  { id: 'noeud', slot: 'corps', lv: 1, name: 'Nœud papillon', ach: 'Matheux', how: 'Réussir 35 calculs mentaux', goal: 35,
     cur: s => s.quizOk || 0 },
-  { id: 'echarpe', slot: 'corps', lv: 2, name: 'Écharpe', ach: 'Veinard', how: 'Être sauvé 10 fois par un trèfle', goal: 10,
+  { id: 'echarpe', slot: 'corps', lv: 2, name: 'Écharpe', ach: 'Veinard', how: 'Être sauvé 50 fois par un trèfle', goal: 50,
     cur: s => s.clover || 0 },
-  { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Plein hiver', how: 'Atteindre l’Hiver (manche 6) en classique', goal: 6,
-    cur: s => s.manche || 1, unit: v => 'manche ' + v }
+  { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Vétéran', how: 'Jouer 2 h 30 en tout (tous modes)', goal: 150,
+    cur: cosMin, unit: cosHours }
 ];
 const COS_BY = {};
 COS.forEach(it => { COS_BY[it.id] = it; });
@@ -4404,6 +4408,15 @@ Save.cos = (() => {
 const cosIds = k => { const v = store.get(k, []); return Array.isArray(v) ? v.filter(id => COS_BY[id]) : []; };
 Save.cosSeen = cosIds('cosSeen');   /* annoncés en fin de partie */
 Save.cosView = cosIds('cosView');   /* déjà vus dans le profil */
+/* Les succès ont changé (1.3.2) : ce qui n'est plus débloqué redevient à gagner (retiré, et de nouveau annoncé le jour venu). */
+(() => {
+  const keep = id => cosOk(COS_BY[id]);
+  if (Save.cosSeen.some(id => !keep(id))) { Save.cosSeen = Save.cosSeen.filter(keep); store.set('cosSeen', Save.cosSeen); }
+  if (Save.cosView.some(id => !keep(id))) { Save.cosView = Save.cosView.filter(keep); store.set('cosView', Save.cosView); }
+  let off = false;
+  for (const sl of COS_SLOTS) if (Save.cos[sl.id] && !keep(Save.cos[sl.id])) { Save.cos[sl.id] = null; off = true; }
+  if (off) store.set('cos', Save.cos);
+})();
 
 /* Ce que le serpent porte (un accessoire encore verrouillé ne se porte pas). */
 function cosWorn() {
@@ -5381,14 +5394,13 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
   v: VERSION, date: '1er décembre 2026',
-  sum: 'Le bandeau du 1v1 est réorganisé, avec une barre des scores animée.',
+  sum: 'Les cosmétiques se méritent : il faut environ 3 heures de jeu pour tous les avoir.',
   parts: [
-    ['1v1 classé', [
-      'En haut, une barre des scores : ta couleur à gauche, celle de l’adversaire à droite. La frontière glisse en douceur vers celui qui a le moins de points.',
-      'Le tableau remplit toute sa carte : pseudos, pommes et points calés contre les bords.',
-      'Le multiplicateur passe à droite du tableau, et le trèfle à côté des pommes de la manche.']],
-    ['Rappel de la 1.3', [
-      'Des cosmétiques à gagner avec des succès (Profil), et le 1v1 se joue aux points.']]
+    ['Cosmétiques', [
+      'Succès bien plus longs : 1 heure de jeu pour le chapeau de fête, 1 500 pommes pour la couronne de fleurs, 2 h 30 pour la guirlande…',
+      'Le détail et ta progression sont dans Profil, section Cosmétiques. Un cosmétique qui ne remplit plus son succès redevient à gagner.']],
+    ['Rappel de la 1.3.1', [
+      'Bandeau du 1v1 réorganisé, avec une barre des scores animée.']]
   ]
 };
 function renderInfo() {
