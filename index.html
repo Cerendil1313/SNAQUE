@@ -479,6 +479,7 @@ body.mode-duel #btnPause{visibility:hidden}
 .cos-txt small{font-size:11px;font-weight:600;opacity:.8}
 .cos-lv{font-style:normal;font-size:11px;letter-spacing:-.05em;color:#E3A008;-webkit-text-stroke:.4px var(--ink)}
 .cos-lv.lv3{color:#FF6FAE}
+.cos-lv.lv4{color:#9B4DFF;font-weight:800;letter-spacing:0;-webkit-text-stroke:0;font-size:10.5px;text-transform:uppercase}
 .cos-new{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--red);color:#fff;padding:2px 6px 1px;border-radius:999px;vertical-align:2px}
 .cos-bar{display:block;height:6px;border-radius:999px;background:rgba(42,27,61,.14);overflow:hidden;margin-top:3px}
 .cos-bar i{display:block;height:100%;background:var(--leaf);border-radius:999px}
@@ -966,7 +967,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.2</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.3</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -995,7 +996,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
 
 <script>
 /* =====================================================================
-   Snaque — version 1.3.2
+   Snaque — version 1.3.3
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -1017,7 +1018,7 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.3.2';
+const VERSION = '1.3.3';
 const COLS = 17, ROWS = 15;
 const T = {
   TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
@@ -1603,7 +1604,7 @@ function newRun(mode, opt) {
     loop: 1, loopApples: 0, loopStart: 1, mancheIn: 0, loopFx: null,
     kills: 0, wave: 1, snNext: 0,
     seed: 0, kinds: null, rec: null, ghost: null, live: null, vsGhost: false, moves: 0, revs: 0, lastMove: null, quizN: 0, huntN: 0, tu: 0,
-    run: { kinds: {}, traps: { viper: 0, mini: 0, dragon: 0 }, smash: 0, quizOk: 0, quizAll: 0, quizFast: 0, clover: 0, white: 0, combo5: 0 },
+    run: { kinds: {}, traps: { viper: 0, mini: 0, dragon: 0 }, smash: 0, quizOk: 0, quizAll: 0, quizFast: 0, clover: 0, white: 0, combo5: 0, cleanAt: 0, ring: 0, ringDone: false },
     apple: sn ? null : { x: 12, y: r, kind: 'red', born: NOW }
   });
   G.prev = cp(G.snake);
@@ -1684,6 +1685,30 @@ function step() {
   if (eating) eat();
 }
 
+/* Succès « Tour du verger » : à un instant, le corps occupe toutes les cases du bord du plateau
+   (60 cases ; un rocher posé sur le bord compte comme rempli, puisqu'on ne peut pas y aller) et le
+   serpent fait au moins la longueur du tour. On garde la meilleure couverture de la partie. */
+const RING_N = 2 * (COLS + ROWS) - 4;
+function ringCheck() {
+  if (G.mode === 'sn' || G.state !== 'play' || G.snake.length < 20) return;
+  const on = new Set();
+  for (const p of G.snake) if (p.x === 0 || p.y === 0 || p.x === COLS - 1 || p.y === ROWS - 1) on.add(KEY(p.x, p.y));
+  if (on.size + 28 < RING_N) { G.run.ring = Math.max(G.run.ring, on.size); return; }
+  for (const r of G.rocks) if (r.state === 'solid' && (r.x === 0 || r.y === 0 || r.x === COLS - 1 || r.y === ROWS - 1)) on.add(KEY(r.x, r.y));
+  const n = G.snake.length >= RING_N ? on.size : Math.min(on.size, RING_N - 1);
+  G.run.ring = Math.max(G.run.ring, n);
+  if (n >= RING_N && !G.run.ringDone) {
+    G.run.ringDone = true;
+    const st = Save.st;
+    st.ring = (st.ring || 0) + 1;
+    st.ringBest = RING_N;
+    store.set('st2', st);
+    Sfx.play('record');
+    buzz([30, 40, 30, 40, 60]);
+    showBanner('TOUR COMPLET !', 'tout le bord du plateau est à toi', '', 2400);
+  }
+}
+
 /* Un choc mortel : le trèfle, s'il y en a un, sauve la partie. */
 function fatal(cause) {
   if (G.clover > 0) {
@@ -1691,6 +1716,7 @@ function fatal(cause) {
     G.inv = Math.max(G.inv, T.CLOVER);
     if (G.inv <= T.CLOVER) { G.invMax = T.CLOVER; G.invClover = true; }
     G.grace = false;
+    if (!G.run.clover) G.run.cleanAt = G.score;   /* le score atteint sans trèfle (succès « Sans filet ») */
     G.run.clover++;
     fxCloverSave(cause);
     /* Le trèfle sauve la partie, mais le combo repart de zéro. */
@@ -2377,7 +2403,7 @@ function update(dt) {
     if (G.state !== 'play') return;
     G.acc += dt;
     let guard = 0;
-    while (G.state === 'play' && G.acc >= interval() && guard++ < 4) { G.acc -= interval(); step(); if (G.rec) recStep(G.playMs - Math.max(0, G.acc)); }   /* l'heure exacte du pas, sans l'arrondi à l'image (un demi-tour peut rendre acc négatif) */
+    while (G.state === 'play' && G.acc >= interval() && guard++ < 4) { G.acc -= interval(); step(); ringCheck(); if (G.rec) recStep(G.playMs - Math.max(0, G.acc)); }   /* l'heure exacte du pas, sans l'arrondi à l'image (un demi-tour peut rendre acc négatif) */
   } else if (st === 'loop') {
     const L = G.loopFx;
     L.t += dt;
@@ -4371,7 +4397,7 @@ function render(dt) {
    tête : les chapeaux sont posés vers l'arrière, comme rabattus par le
    vent, les lunettes sur les yeux, le reste le long du corps.
    ===================================================================== */
-const COS_SLOTS = [{ id: 'tete', name: 'Tête' }, { id: 'yeux', name: 'Yeux' }, { id: 'corps', name: 'Cou et corps' }];
+const COS_SLOTS = [{ id: 'tete', name: 'Tête' }, { id: 'yeux', name: 'Yeux' }, { id: 'corps', name: 'Cou et corps' }, { id: 'queue', name: 'Bout de la queue' }];
 /* 1.3.2 : succès bien plus longs, pour tout avoir vers 3 heures de jeu (réglés sur un joueur moyen :
    environ 1 000 pommes, 30 calculs réussis, 30 trèfles et 40 combos ×5 par heure de jeu). */
 const cosMin = s => Math.floor((s.time || 0) / 60000);
@@ -4393,15 +4419,18 @@ const COS = [
     cur: s => s.quizOk || 0 },
   { id: 'echarpe', slot: 'corps', lv: 2, name: 'Écharpe', ach: 'Veinard', how: 'Être sauvé 50 fois par un trèfle', goal: 50,
     cur: s => s.clover || 0 },
-  { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Vétéran', how: 'Jouer 2 h 30 en tout (tous modes)', goal: 150,
-    cur: cosMin, unit: cosHours }
+  { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Sans filet', how: 'Atteindre 3 000 points en classique sans utiliser de trèfle', goal: 3000,
+    cur: s => s.cleanBest || 0 },
+  /* 1.3.3 : la chaussette, seule de son emplacement, le succès le plus dur du jeu. */
+  { id: 'chaussette', slot: 'queue', lv: 4, name: 'Chaussette', ach: 'Tour du verger', how: 'Remplir avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases)', goal: 60,
+    cur: s => s.ring ? 60 : Math.min(59, s.ringBest || 0), unit: v => v + ' cases' }
 ];
 const COS_BY = {};
 COS.forEach(it => { COS_BY[it.id] = it; });
 const cosProg = it => { let v = 0; try { v = it.cur(Save.st) || 0; } catch (e) { v = 0; } return Math.min(v, it.goal); };
 const cosOk = it => cosProg(it) >= it.goal;
 Save.cos = (() => {
-  const d = store.get('cos', null), o = { tete: null, yeux: null, corps: null };
+  const d = store.get('cos', null), o = { tete: null, yeux: null, corps: null, queue: null };
   if (d && typeof d === 'object') COS_SLOTS.forEach(s => { const it = COS_BY[d[s.id]]; if (it && it.slot === s.id) o[s.id] = it.id; });
   return o;
 })();
@@ -4420,7 +4449,7 @@ Save.cosView = cosIds('cosView');   /* déjà vus dans le profil */
 
 /* Ce que le serpent porte (un accessoire encore verrouillé ne se porte pas). */
 function cosWorn() {
-  const w = { tete: null, yeux: null, corps: null };
+  const w = { tete: null, yeux: null, corps: null, queue: null };
   for (const s of COS_SLOTS) { const it = COS_BY[Save.cos[s.id]]; if (it && cosOk(it)) w[s.id] = it.id; }
   return w;
 }
@@ -4630,7 +4659,7 @@ function cosHat(c, id, C) {
 }
 
 /* ---------- Le long du corps (sm : échantillons du corps, en cases ; s = distance à la tête) ---------- */
-function cosBody(c, id, sm) {
+function cosBody(c, id, sm, sock) {
   const C = V.C, ink = inkW(C), L = sm.L || 0;
   if (L < 0.9) return;
   const at = (s, d) => {
@@ -4692,7 +4721,7 @@ function cosBody(c, id, sm) {
     return;
   }
   if (id === 'guirlande') {
-    const s0 = Math.min(0.62, L * 0.4), s1 = Math.max(s0, L - 0.35), per = 1.3;
+    const s0 = Math.min(0.62, L * 0.4), s1 = Math.max(s0, L - (sock ? 0.95 : 0.35)), per = 1.3;
     if (s1 - s0 < 0.3) return;
     const amp = 0.24 * C, wave = s => Math.sin((s - s0) / per * TAU) * amp;
     /* Le fil, enroulé autour du corps */
@@ -4728,13 +4757,59 @@ function cosBody(c, id, sm) {
   }
 }
 
+/* ---------- Bout de la queue : la chaussette (rayée arc-en-ciel, talon et pointe crème, revers côtelé) ---------- */
+function cosTail(c, id, sm) {
+  const C = V.C, ink = inkW(C), L = sm.L || 0;
+  if (L < 1.05 || id !== 'chaussette') return;
+  const tip = sampleAt(sm, L), mid = sampleAt(sm, Math.max(0, L - 0.45));
+  const ang = Math.atan2(tip.y - mid.y, tip.x - mid.x);
+  c.save();
+  c.translate(X(tip.x), Y(tip.y));
+  c.rotate(ang);
+  if (!REDUCED) c.rotate(Math.sin(NOW / 260) * 0.06);
+  const r = 0.22 * C, x0 = -0.82 * C;
+  /* La forme : la jambe le long de la queue, le pied qui part sur le côté. */
+  const sock = () => {
+    c.beginPath();
+    c.moveTo(x0, -r);
+    c.lineTo(-0.04 * C, -r);
+    c.quadraticCurveTo(0.2 * C, -r, 0.2 * C, -r + 0.2 * C);
+    c.lineTo(0.2 * C, 0.4 * C);
+    c.quadraticCurveTo(0.2 * C, 0.58 * C, 0.04 * C, 0.58 * C);
+    c.quadraticCurveTo(-0.12 * C, 0.58 * C, -0.12 * C, 0.42 * C);
+    c.lineTo(-0.12 * C, r + 0.03 * C);
+    c.quadraticCurveTo(-0.12 * C, r, -0.22 * C, r);
+    c.lineTo(x0, r);
+    c.closePath();
+  };
+  sticker(c, sock, '#FF5A5F', ink, rimW(C) * 0.8);
+  c.save(); sock(); c.clip();
+  /* Rayures arc-en-ciel en travers de la jambe */
+  const cols = ['#FF5A5F', '#FF9A3D', '#FFD23F', '#5BD36A', '#3DA5FF', '#9B6BFF'], bw = 0.11 * C;
+  for (let k = 0; k < 7; k++) { c.fillStyle = cols[k % cols.length]; c.fillRect(x0 + 0.12 * C + k * bw, -r - 2, bw + 0.5, 2 * r + 4); }
+  /* Le pied dans la dernière couleur, puis le talon et la pointe crème */
+  c.fillStyle = cols[5]; c.fillRect(-0.12 * C, r - 0.02 * C, 0.34 * C, 0.62 * C);
+  c.fillStyle = '#FFF4D6';
+  c.beginPath(); c.arc(0.2 * C, -r, 0.17 * C, 0, TAU); c.fill();
+  c.beginPath(); c.arc(0.04 * C, 0.6 * C, 0.15 * C, 0, TAU); c.fill();
+  c.restore();
+  c.strokeStyle = INK; c.lineWidth = ink * 0.85; sock(); c.stroke();
+  /* Le revers côtelé */
+  const cuff = () => rr(c, x0 - 0.06 * C, -r - 0.035 * C, 0.2 * C, 2 * r + 0.07 * C, 0.06 * C);
+  sticker(c, cuff, '#FFF4D6', ink, 0);
+  c.strokeStyle = 'rgba(42,27,61,.35)'; c.lineWidth = Math.max(1, 0.022 * C);
+  for (let k = 1; k <= 3; k++) { const y = -r + (2 * r) * k / 4; c.beginPath(); c.moveTo(x0 - 0.03 * C, y); c.lineTo(x0 + 0.11 * C, y); c.stroke(); }
+  c.restore();
+}
+
 /* Tout ce qu'il porte : g = { sm, x, y, ang, scale, face }. Dessiné par-dessus le serpent. */
 function drawCos(c, g, worn) {
   worn = worn || cosWorn();
-  if (!worn.tete && !worn.yeux && !worn.corps) return;
+  if (!worn.tete && !worn.yeux && !worn.corps && !worn.queue) return;
   const C = V.C, dead = g.face === 'dead';
   c.save();
-  if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm);
+  if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm, !!worn.queue);
+  if (worn.queue && g.sm) cosTail(c, worn.queue, g.sm);
   if (worn.yeux || worn.tete) {
     c.translate(g.x, g.y);
     c.rotate(g.ang);
@@ -4762,18 +4837,19 @@ function cosPreview(cv, id, o) {
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   const c = cv.getContext('2d');
   const keep = { C: V.C, ox: V.ox, oy: V.oy };
-  const body = it && it.slot === 'corps', C = Math.round(Math.min(cv.height * (body ? 0.27 : 0.46), cv.width * (body ? 0.24 : 0.36)));
+  const tail = it && it.slot === 'queue', body = it && (it.slot === 'corps' || tail), C = Math.round(Math.min(cv.height * (body ? 0.27 : 0.46), cv.width * (body ? 0.24 : 0.36)) * (tail ? 1.25 : 1));
   try {
     V.C = C; V.ox = 0; V.oy = 0;
     /* La tête à droite, le corps qui ondule vers la gauche. */
-    const hx = (cv.width - (body ? 0.55 : 0.62) * C) / C - 0.5, hy = cv.height / 2 / C - 0.5 + (body ? 0.1 : 0.02);
-    const len = body ? 3.6 : 2.2, pts = [];
+    /* La tête à droite, le corps qui ondule vers la gauche (pour la chaussette : la tête hors cadre, la queue au milieu). */
+    const hx = tail ? cv.width / C + 0.9 : (cv.width - (body ? 0.55 : 0.62) * C) / C - 0.5, hy = cv.height / 2 / C - 0.5 + (tail ? -0.12 : body ? 0.1 : 0.02);
+    const len = tail ? cv.width / C + 0.55 : body ? 3.6 : 2.2, pts = [];
     for (let u = 0; u <= len + 1e-6; u += 0.25) pts.push({ x: hx - u, y: hy + Math.sin(u * 1.7) * (body ? 0.42 : 0.3) * Math.min(1, u / 0.8) });
     const sm = buildSamples(pts, 0.2), sk = skinNow();
     drawTube(c, sm, sk, {});
     const ang = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
     drawHead(c, X(hx), Y(hy), ang, sk, { face: 'idle', mouth: 0, look: { x: 1, y: 0.15 }, blink: false, tongue: 0, eyewear: !!(it && it.slot === 'yeux'), rimColor: sk.rim });
-    if (it) drawCos(c, { sm, x: X(hx), y: Y(hy), ang, scale: 1, face: 'idle' }, { tete: it.slot === 'tete' ? id : null, yeux: it.slot === 'yeux' ? id : null, corps: body ? id : null });
+    if (it) drawCos(c, { sm, x: X(hx), y: Y(hy), ang, scale: 1, face: 'idle' }, { tete: it.slot === 'tete' ? id : null, yeux: it.slot === 'yeux' ? id : null, corps: it.slot === 'corps' ? id : null, queue: tail ? id : null });
   } finally { V.C = keep.C; V.ox = keep.ox; V.oy = keep.oy; }
 }
 
@@ -4790,7 +4866,7 @@ function renderCos() {
       parts.push('<button type="button" class="cos-card' + (ok ? '' : ' locked') + (on ? ' on' : '') + '" data-id="' + it.id + '" aria-pressed="' + on + '"' +
         ' aria-label="' + esc(it.name + (ok ? (on ? ', porté' : ', à porter') : ', verrouillé : ' + it.how)) + '">' +
         '<canvas class="cos-cv" data-id="' + it.id + '"></canvas>' +
-        '<span class="cos-txt"><b>' + esc(it.name) + ' <i class="cos-lv lv' + it.lv + '">' + '★'.repeat(it.lv) + '</i>' + (fresh ? ' <em class="cos-new">Nouveau</em>' : '') + '</b>' +
+        '<span class="cos-txt"><b>' + esc(it.name) + ' <i class="cos-lv lv' + it.lv + '">' + (it.lv > 3 ? '★ légendaire' : '★'.repeat(it.lv)) + '</i>' + (fresh ? ' <em class="cos-new">Nouveau</em>' : '') + '</b>' +
         '<small>Succès «\u00a0' + esc(it.ach) + '\u00a0»\u00a0: ' + esc(it.how.charAt(0).toLowerCase() + it.how.slice(1)) + '</small>' +
         (ok ? '' : '<span class="cos-bar"><i style="width:' + Math.round(100 * v / it.goal) + '%"></i></span><small class="cos-n">' + esc(shown) + '</small>') + '</span>' +
         '<span class="cos-st">' + (ok ? (on ? 'Porté' : 'Porter') : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>') + '</span></button>');
@@ -5394,13 +5470,13 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
   v: VERSION, date: '1er décembre 2026',
-  sum: 'Les cosmétiques se méritent : il faut environ 3 heures de jeu pour tous les avoir.',
+  sum: 'Une chaussette au bout de la queue, pour le succès le plus dur du jeu.',
   parts: [
     ['Cosmétiques', [
-      'Succès bien plus longs : 1 heure de jeu pour le chapeau de fête, 1 500 pommes pour la couronne de fleurs, 2 h 30 pour la guirlande…',
-      'Le détail et ta progression sont dans Profil, section Cosmétiques. Un cosmétique qui ne remplit plus son succès redevient à gagner.']],
-    ['Rappel de la 1.3.1', [
-      'Bandeau du 1v1 réorganisé, avec une barre des scores animée.']]
+      'Nouvel emplacement « Bout de la queue » et sa chaussette arc-en-ciel : remplis avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases). « TOUR COMPLET ! » quand c’est fait.',
+      'La guirlande lumineuse se gagne maintenant en atteignant 3 000 points en classique sans utiliser de trèfle.']],
+    ['Rappel de la 1.3.2', [
+      'Il faut environ 3 heures de jeu pour avoir tous les cosmétiques.']]
   ]
 };
 function renderInfo() {
@@ -5506,6 +5582,9 @@ function recordStats(res) {
     if (r.quizFast && (!st.quizFast || r.quizFast < st.quizFast)) st.quizFast = r.quizFast;
     st.clover = (st.clover || 0) + r.clover;
     st.white = (st.white || 0) + r.white;
+    /* Meilleur score atteint sans trèfle, et meilleur tour du plateau (succès des cosmétiques). */
+    st.cleanBest = Math.max(st.cleanBest || 0, r.clover ? (r.cleanAt || 0) : res.score);
+    st.ringBest = Math.max(st.ringBest || 0, r.ring || 0);
     st.last.push({ s: res.score, t: Date.now() });
     if (st.last.length > 20) st.last.splice(0, st.last.length - 20);
   } else {
@@ -6331,6 +6410,7 @@ function liveDeath() {
   if (me.done) return;
   const st = Save.st;
   st.time = (st.time || 0) + me.myDead;
+  if (G.run) st.ringBest = Math.max(st.ringBest || 0, G.run.ring || 0);
   store.set('st2', st);
   const name = esc(me.opp.pseudo || 'Ton adversaire');
   dfx('<p class="rd-kicker">Éliminé</p><div class="rd-score"><b>' + fmt(G.score) + '</b><small>pts · ' + plural(G.apples, 'pomme') + ' · ' + clock(me.myDead) + '</small></div>' +
@@ -7104,7 +7184,7 @@ function boot() {
       surroundWithSnails, occSet, setTheme, startEvent, die, fatal, hitAt, interval, finishRun, addScore, uiScoreChanged,
       snSpawn, startLoop, safeSpot, spawnApple, Rib, PTS, THEMES, themeIdx,
       DU, TIERS, duelSearch, duelCancel, duelRefreshMe, openDuel, duelKinds, ghostParse, ghostInit, ghostUpdate, recEnd, dfxEnd, tierBadge, liveTick,
-      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf,
+      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf, ringCheck,
       get L() { return L; },
       get R() { return R; },
       force(...kinds) { G.force.push(...kinds); },
