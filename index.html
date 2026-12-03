@@ -618,6 +618,11 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
 .du-warn,.du-wait{text-align:center;font-weight:700;font-size:13px;margin-top:9px}
 .du-warn{color:var(--red-d)}
 .du-info{text-align:center;font-weight:700;font-size:14px;line-height:1.45;padding:12px;border-radius:16px;background:rgba(42,27,61,.07);margin:6px 0 10px}
+/* 1.3.3 : base pas encore à jour → pas de match (l'arbitre doit appliquer la victoire aux points). */
+.du-pause{text-align:center;padding:14px 14px 12px;border-radius:18px;background:rgba(42,27,61,.07);border:2px dashed rgba(42,27,61,.28);margin:8px 0 12px}
+.du-pause b{display:block;font-size:16px;margin-bottom:4px}
+.du-pause p{font-size:14px;font-weight:700;line-height:1.4;margin:0 0 6px}
+.du-pause small{display:block;font-size:12px;font-weight:600;opacity:.75;line-height:1.35;margin:0 0 10px}
 .du-load{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:800;padding:26px 0}
 .du-load i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -920,7 +925,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
     <div class="panel duel-panel">
       <button class="iconbtn close" data-close="duel" aria-label="Fermer"><svg class="ic" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
       <h2>1v1 classé</h2>
-      <p class="sub">Match à mort en direct · le dernier en vie gagne</p>
+      <p class="sub">Match en direct · le plus de points gagne</p>
       <div id="duelBody"></div>
     </div>
   </section>
@@ -2546,14 +2551,21 @@ function duelSetup(opt) {
    « ! » : le serpent s'est retourné (pomme bleue). « ~xx » : sa nouvelle longueur.
    « #ddxx » : coup de pioche entre deux pas (durée, puis longueur restante).
    « {Kdd…} » : un événement (durée, puis données) : A pommes mangées, T trèfle utilisé,
-   I invincibilité (durée restante, « * » si c'est le trèfle), R rochers présents (cases). 
+   I invincibilité (durée restante, « * » si c'est le trèfle), R rochers présents (cases),
+   C accessoires portés (1.3.3, au tout début : « tête.yeux.corps.queue »). 
    Puis « | » + les changements de score « temps,score » séparés par « ; »,
    « | » + la durée tenue, « | » + la fin (M : mort, T : temps écoulé). */
 const b36 = (n, w) => { let s = Math.max(0, Math.round(n)).toString(36); while (s.length < (w || 1)) s = '0' + s; return s; };
 /* r.s : le même trajet en une seule chaîne, pour l'envoyer par morceaux sans tout recoller.
    r.turn : un virage (ou un demi-tour, un coup de pioche) attend d'être envoyé tout de suite. */
-function recNew() { return { out: ['v1|'], s: 'v1|', t: 0, len: G.snake.length, moves: G.moves, revs: G.revs, sc: [], turn: false, px: null, py: 0, dx: 0, dy: 0,
-  ap: G.apples, cl: 0, inv: 0, rk: '' }; }
+function recNew() {
+  const r = { out: ['v1|'], s: 'v1|', t: 0, len: G.snake.length, moves: G.moves, revs: G.revs, sc: [], turn: false, px: null, py: 0, dx: 0, dy: 0,
+    ap: G.apples, cl: 0, inv: 0, rk: '' };
+  /* 1.3.3 : mes accessoires en tête de trajet, pour que mon fantôme les porte chez l'adversaire. */
+  const cc = cosCode();
+  if (cc) recEvent(r, 'C', cc, 0);
+  return r;
+}
 /* La liste des rochers posés, en cases (2 caractères chacune) ; on retient aussi tous ceux qu'on a vus. */
 function rockSig() {
   let s = '';
@@ -2619,6 +2631,7 @@ function parseTokens(g, s, i) {
       const k = s[i + 1], v = s.slice(i + 4, j);
       g.tt += parseInt(s.substr(i + 2, 2), 36) || 0;
       if (k === 'A') g.apples = parseInt(v, 36) || 0;
+      else if (k === 'C') g.cos = cosParse(v);
       else g.steps.push({ t: g.tt, ev: k, v });
       i = j + 1;
       continue;
@@ -3968,8 +3981,12 @@ function drawGhost(c) {
   const invLeft = (gh.invUntil || 0) - (gh.t || 0);
   const invOn = invLeft > 0 && (invLeft > 2000 || REDUCED || Math.floor(invLeft / 140) % 2 === 0);
   const rimC = invOn ? (gh.invClover ? '#7BE27F' : 'hsl(' + (Math.round(NOW / 4) % 360) + ' 95% 62%)') : sk.rim;
+  /* 1.3.3 : les accessoires que l'adversaire porte dans son profil, sur le même calque (translucides comme lui). */
+  const worn = gh.g.cos, dressed = !!worn && !!(worn.tete || worn.yeux || worn.corps || worn.queue);
+  const face = gh.done && gh.g.died ? 'dead' : invLeft > 0 ? 'cool' : 'idle';
   drawTube(g, sm, sk, { shadow: false, rimColor: invOn ? rimC : undefined });
-  drawHead(g, X(pts[0].x), Y(pts[0].y), gh.ang, sk, { face: gh.done && gh.g.died ? 'dead' : invLeft > 0 ? 'cool' : 'idle', mouth: 0, look: null, blink: (NOW % 4100) < 130, tongue: 0, scale: 1, rimColor: rimC });
+  drawHead(g, X(pts[0].x), Y(pts[0].y), gh.ang, sk, { face, mouth: 0, look: null, blink: (NOW % 4100) < 130, tongue: 0, scale: 1, rimColor: rimC, eyewear: dressed && !!worn.yeux });
+  if (dressed) drawCos(g, { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: gh.ang, scale: 1, face, lite: sx }, worn);
   c.save();
   c.globalAlpha = alpha;
   c.drawImage(g.canvas, 0, 0, lw, lh, x0, y0, lw / sx, lh / sy);
@@ -4462,6 +4479,18 @@ function cosWorn() {
   for (const s of COS_SLOTS) { const it = COS_BY[Save.cos[s.id]]; if (it && cosOk(it)) w[s.id] = it.id; }
   return w;
 }
+/* 1.3.3 : ce que je porte, glissé au début de mon trajet de 1v1 pour que mon fantôme le montre
+   chez l'adversaire (« fete.soleil..chaussette » : tête, yeux, corps, queue ; vide si rien). */
+function cosCode() {
+  const w = cosWorn();
+  return COS_SLOTS.some(s => w[s.id]) ? COS_SLOTS.map(s => w[s.id] || '').join('.') : '';
+}
+/* Et chez l'adversaire : seuls des accessoires connus, chacun à sa place. */
+function cosParse(v) {
+  const o = { tete: null, yeux: null, corps: null, queue: null }, parts = String(v || '').split('.');
+  COS_SLOTS.forEach((s, i) => { const it = COS_BY[parts[i]]; if (it && it.slot === s.id) o[s.id] = it.id; });
+  return o;
+}
 function cosEquip(id) {
   const it = COS_BY[id];
   if (!it || !cosOk(it)) return false;
@@ -4668,7 +4697,82 @@ function cosHat(c, id, C) {
 }
 
 /* ---------- Le long du corps (sm : échantillons du corps, en cases ; s = distance à la tête) ---------- */
-function cosBody(c, id, sm, sock) {
+function cosBow(c, C) {
+  const ink = inkW(C);
+  [-1, 1].forEach(sg => {
+    const wing = () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-0.21 * C, sg * 0.16 * C, -0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0, sg * 0.35 * C, 0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0.21 * C, sg * 0.16 * C, 0, 0); c.closePath(); };
+    sticker(c, wing, '#EF3E36', ink, rimW(C) * 0.7);
+    c.save(); wing(); c.clip();
+    c.fillStyle = '#FFF4D6';
+    [[-0.07, 0.3], [0.08, 0.34], [0, 0.2], [-0.1, 0.42], [0.1, 0.44]].forEach(([dx, dy]) => { c.beginPath(); c.arc(dx * C, sg * dy * C, 0.03 * C, 0, TAU); c.fill(); });
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = ink * 0.8; wing(); c.stroke();
+  });
+  const knot = () => rr(c, -0.075 * C, -0.08 * C, 0.15 * C, 0.16 * C, 0.05 * C);
+  sticker(c, knot, '#B3231F', ink, 0);
+}
+/* Le tour du cou de l'écharpe : un bandeau tricoté, plus sombre là où il passe dessous. */
+function cosBand(c, C) {
+  const ink = inkW(C);
+  const band = () => rr(c, -0.11 * C, -0.4 * C, 0.22 * C, 0.8 * C, 0.1 * C);
+  sticker(c, band, '#EF3E36', ink, rimW(C) * 0.7);
+  c.save(); band(); c.clip();
+  c.fillStyle = '#B3231F'; c.fillRect(-0.12 * C, -0.42 * C, 0.24 * C, 0.1 * C); c.fillRect(-0.12 * C, 0.32 * C, 0.24 * C, 0.1 * C);
+  c.strokeStyle = '#FFF4D6'; c.lineWidth = Math.max(1, 0.04 * C);
+  [-0.045, 0.045].forEach(dx => { c.beginPath(); c.moveTo(dx * C, -0.42 * C); c.lineTo(dx * C, 0.42 * C); c.stroke(); });
+  c.restore();
+  c.strokeStyle = INK; c.lineWidth = ink * 0.8; band(); c.stroke();
+}
+/* 1.3.3 : le fantôme de l'adversaire porte ses accessoires « en image » : chaque pièce rigide est dessinée
+   une seule fois dans une petite image, à la définition du calque du fantôme, puis simplement posée et
+   tournée à chaque image (une image neuve au plus par image affichée : jamais d'à-coup). */
+const COS_SPR = new Map();
+let cosSprAt = -1;
+function cosSprite(name, R, k, draw, whole) {
+  const C = V.C, key = name + '|' + C.toFixed(2) + '|' + k.toFixed(2);
+  let sp = COS_SPR.get(key);
+  if (sp) return sp;
+  if (cosSprAt === NOW) return null;
+  cosSprAt = NOW;
+  if (COS_SPR.size > 48) COS_SPR.clear();
+  const n = Math.max(2, Math.ceil(2 * R * C * k));
+  let cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const c = cv.getContext('2d');
+  c.setTransform(k, 0, 0, k, n / 2, n / 2);
+  draw(c, C);
+  sp = { cv, x: -n / 2 / k, y: -n / 2 / k, w: n / k, h: n / k, n };
+  /* Recadrée au plus juste : moins de pixels à poser à chaque image. */
+  if (!whole) {
+    const d = c.getImageData(0, 0, n, n).data;
+    let x0 = n, y0 = n, x1 = -1, y1 = -1;
+    for (let y = 0; y < n; y++) for (let x = 0, i = y * n * 4 + 3; x < n; x++, i += 4) if (d[i] > 3) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 >= x0) {
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, cut = document.createElement('canvas');
+      cut.width = w; cut.height = h;
+      cut.getContext('2d').drawImage(cv, x0, y0, w, h, 0, 0, w, h);
+      sp = { cv: cut, x: (x0 - n / 2) / k, y: (y0 - n / 2) / k, w: w / k, h: h / k, n };
+    }
+  }
+  /* Puis en image figée (ImageBitmap) : la carte graphique la garde, au lieu de la recopier à chaque fois. */
+  if (window.createImageBitmap) { const it = sp; createImageBitmap(it.cv).then(bm => { it.cv = bm; }).catch(() => {}); }
+  COS_SPR.set(key, sp);
+  return sp;
+}
+const cosSprPut = (c, sp) => { if (sp) c.drawImage(sp.cv, sp.x, sp.y, sp.w, sp.h); };
+const BULB_COLS = ['#FF4257', '#FFC91F', '#3DA5FF', '#5BE05A', '#FF6FDB'];
+/* Les cinq ampoules de la guirlande, toutes faites (une seule image). */
+function cosBulbs(c, C) {
+  const r = 0.085 * C;
+  BULB_COLS.forEach((col, i) => {
+    const x = (i - 2) * 0.248 * C;   /* au milieu de chacune des 5 colonnes de l'image */
+    c.beginPath(); c.arc(x, 0, r, 0, TAU); c.fillStyle = col; c.fill();
+    c.strokeStyle = INK; c.lineWidth = Math.max(0.9, inkW(C) * 0.6); c.stroke();
+    c.beginPath(); c.arc(x - 0.025 * C, -0.025 * C, 0.028 * C, 0, TAU); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill();
+  });
+}
+
+function cosBody(c, id, sm, sock, lite) {
   const C = V.C, ink = inkW(C), L = sm.L || 0;
   if (L < 0.9) return;
   const at = (s, d) => {
@@ -4678,17 +4782,7 @@ function cosBody(c, id, sm, sock) {
   if (id === 'noeud') {
     const p = at(Math.min(0.72, L * 0.45), 0);
     c.save(); c.translate(p.x, p.y); c.rotate(p.ang);
-    [-1, 1].forEach(sg => {
-      const wing = () => { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-0.21 * C, sg * 0.16 * C, -0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0, sg * 0.35 * C, 0.16 * C, sg * 0.42 * C); c.quadraticCurveTo(0.21 * C, sg * 0.16 * C, 0, 0); c.closePath(); };
-      sticker(c, wing, '#EF3E36', ink, rimW(C) * 0.7);
-      c.save(); wing(); c.clip();
-      c.fillStyle = '#FFF4D6';
-      [[-0.07, 0.3], [0.08, 0.34], [0, 0.2], [-0.1, 0.42], [0.1, 0.44]].forEach(([dx, dy]) => { c.beginPath(); c.arc(dx * C, sg * dy * C, 0.03 * C, 0, TAU); c.fill(); });
-      c.restore();
-      c.strokeStyle = INK; c.lineWidth = ink * 0.8; wing(); c.stroke();
-    });
-    const knot = () => rr(c, -0.075 * C, -0.08 * C, 0.15 * C, 0.16 * C, 0.05 * C);
-    sticker(c, knot, '#B3231F', ink, 0);
+    if (lite) cosSprPut(c, cosSprite('noeud', 0.62, lite, cosBow)); else cosBow(c, C);
     c.restore();
     return;
   }
@@ -4697,13 +4791,14 @@ function cosBody(c, id, sm, sock) {
     /* Deux pans rabattus sur le dos, qui flottent au vent (ils suivent le corps, même dans les virages). */
     [[1.3, 0.12, 0.3, 0.17, 0], [0.95, -0.04, 0.1, 0.15, 1.9]].forEach(([len, o0, o1, w, ph]) => {
       const s1 = Math.min(L - 0.05, s0 + len), pts = [];
-      for (let s = s0 + 0.04; s <= s1 + 1e-6; s += 0.07) {
+      for (let s = s0 + 0.04; s <= s1 + 1e-6; s += lite ? 0.14 : 0.07) {
         const u = (s - s0) / Math.max(0.01, s1 - s0);
         pts.push(at(s, side * ((o0 + (o1 - o0) * u) * C + (REDUCED ? 0 : Math.sin(NOW / 130 - s * 5 + ph) * 0.06 * C * u))));
       }
       if (pts.length < 2) return;
       const path = () => { c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); };
       c.lineCap = 'round'; c.lineJoin = 'round';
+      if (lite) { c.lineJoin = 'bevel'; path(); c.strokeStyle = INK; c.lineWidth = w * C + 2 * ink; c.stroke(); c.strokeStyle = '#EF3E36'; c.lineWidth = w * C; c.stroke(); return; }
       path(); c.strokeStyle = CREAM; c.lineWidth = w * C + 2 * (ink + rimW(C) * 0.6); c.stroke();
       path(); c.strokeStyle = INK; c.lineWidth = w * C + 2 * ink; c.stroke();
       path(); c.strokeStyle = '#EF3E36'; c.lineWidth = w * C; c.stroke();
@@ -4715,17 +4810,10 @@ function cosBody(c, id, sm, sock) {
         c.beginPath(); c.moveTo(e.x + ox, e.y + oy); c.lineTo(e.x + ox + Math.cos(a + k * 0.3) * 0.13 * C, e.y + oy + Math.sin(a + k * 0.3) * 0.13 * C); c.stroke();
       }
     });
-    /* Le tour du cou : un bandeau tricoté, plus sombre là où il passe dessous. */
+    /* Le tour du cou */
     const p = at(s0, 0);
     c.save(); c.translate(p.x, p.y); c.rotate(p.ang);
-    const band = () => rr(c, -0.11 * C, -0.4 * C, 0.22 * C, 0.8 * C, 0.1 * C);
-    sticker(c, band, '#EF3E36', ink, rimW(C) * 0.7);
-    c.save(); band(); c.clip();
-    c.fillStyle = '#B3231F'; c.fillRect(-0.12 * C, -0.42 * C, 0.24 * C, 0.1 * C); c.fillRect(-0.12 * C, 0.32 * C, 0.24 * C, 0.1 * C);
-    c.strokeStyle = '#FFF4D6'; c.lineWidth = Math.max(1, 0.04 * C);
-    [-0.045, 0.045].forEach(dx => { c.beginPath(); c.moveTo(dx * C, -0.42 * C); c.lineTo(dx * C, 0.42 * C); c.stroke(); });
-    c.restore();
-    c.strokeStyle = INK; c.lineWidth = ink * 0.8; band(); c.stroke();
+    if (lite) cosSprPut(c, cosSprite('bandeau', 0.55, lite, cosBand)); else cosBand(c, C);
     c.restore();
     return;
   }
@@ -4733,6 +4821,22 @@ function cosBody(c, id, sm, sock) {
     const s0 = Math.min(0.62, L * 0.4), s1 = Math.max(s0, L - (sock ? 0.95 : 0.35)), per = 1.3;
     if (s1 - s0 < 0.3) return;
     const amp = 0.24 * C, wave = s => Math.sin((s - s0) / per * TAU) * amp;
+    if (lite) {
+      /* Le fil en trait fin (un pixel du calque) : quatre fois moins coûteux qu'un trait épais qui court sur tout le plateau. */
+      c.beginPath();
+      for (let s = s0; s <= s1 + 1e-6; s += 0.33) { const p = at(s, wave(s)); if (s === s0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); }
+      c.strokeStyle = '#1E4A32'; c.lineWidth = 1 / lite; c.lineCap = 'butt'; c.lineJoin = 'bevel'; c.stroke();
+      const sp = cosSprite('ampoules', 0.62, lite, cosBulbs, true);
+      if (!sp) return;
+      const step = Math.max(per / 2, (s1 - s0) / 20), n = sp.n, q = n / 5, hb = 0.13 * C, dw = sp.w / 5;   /* 20 ampoules au plus */
+      let k = 0;
+      for (let s = s0 + per / 4; s <= s1; s += step, k++) {
+        const p = at(s, wave(s)), a = p.ang + (Math.sign(wave(s)) || 1) * Math.PI / 2;
+        const bx = p.x + Math.cos(a) * 0.085 * C, by = p.y + Math.sin(a) * 0.085 * C;
+        c.drawImage(sp.cv, (k % 5) * q, n / 2 - hb * lite, q, 2 * hb * lite, bx - dw / 2, by - hb, dw, 2 * hb);
+      }
+      return;
+    }
     /* Le fil, enroulé autour du corps */
     c.beginPath();
     for (let s = s0; s <= s1 + 1e-6; s += 0.15) { const p = at(s, wave(s)); if (s === s0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y); }
@@ -4767,8 +4871,8 @@ function cosBody(c, id, sm, sock) {
 }
 
 /* ---------- Bout de la queue : la chaussette (rayée arc-en-ciel, talon et pointe crème, revers côtelé) ---------- */
-function cosTail(c, id, sm) {
-  const C = V.C, ink = inkW(C), L = sm.L || 0;
+function cosTail(c, id, sm, lite) {
+  const C = V.C, L = sm.L || 0;
   if (L < 1.05 || id !== 'chaussette') return;
   const tip = sampleAt(sm, L), mid = sampleAt(sm, Math.max(0, L - 0.45));
   const ang = Math.atan2(tip.y - mid.y, tip.x - mid.x);
@@ -4776,7 +4880,11 @@ function cosTail(c, id, sm) {
   c.translate(X(tip.x), Y(tip.y));
   c.rotate(ang);
   if (!REDUCED) c.rotate(Math.sin(NOW / 260) * 0.06);
-  const r = 0.22 * C, x0 = -0.82 * C;
+  if (lite) cosSprPut(c, cosSprite('chaussette', 1.02, lite, cosSock)); else cosSock(c, C);
+  c.restore();
+}
+function cosSock(c, C) {
+  const ink = inkW(C), r = 0.22 * C, x0 = -0.82 * C;
   /* La forme : la jambe le long de la queue, le pied qui part sur le côté. */
   const sock = () => {
     c.beginPath();
@@ -4808,17 +4916,17 @@ function cosTail(c, id, sm) {
   sticker(c, cuff, '#FFF4D6', ink, 0);
   c.strokeStyle = 'rgba(42,27,61,.35)'; c.lineWidth = Math.max(1, 0.022 * C);
   for (let k = 1; k <= 3; k++) { const y = -r + (2 * r) * k / 4; c.beginPath(); c.moveTo(x0 - 0.03 * C, y); c.lineTo(x0 + 0.11 * C, y); c.stroke(); }
-  c.restore();
 }
 
-/* Tout ce qu'il porte : g = { sm, x, y, ang, scale, face }. Dessiné par-dessus le serpent. */
+/* Tout ce qu'il porte : g = { sm, x, y, ang, scale, face, lite }. Dessiné par-dessus le serpent.
+   g.lite (le fantôme de l'adversaire) : la définition de son calque ; chaque pièce y est posée en image. */
 function drawCos(c, g, worn) {
   worn = worn || cosWorn();
   if (!worn.tete && !worn.yeux && !worn.corps && !worn.queue) return;
-  const C = V.C, dead = g.face === 'dead';
+  const C = V.C, dead = g.face === 'dead', lite = g.lite || 0;
   c.save();
-  if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm, !!worn.queue);
-  if (worn.queue && g.sm) cosTail(c, worn.queue, g.sm);
+  if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm, !!worn.queue, lite);
+  if (worn.queue && g.sm) cosTail(c, worn.queue, g.sm, lite);
   if (worn.yeux || worn.tete) {
     c.translate(g.x, g.y);
     c.rotate(g.ang);
@@ -4826,12 +4934,12 @@ function drawCos(c, g, worn) {
     if (worn.yeux) {
       c.save();
       if (dead) { c.translate(0.02 * C, 0.06 * C); c.rotate(0.3); }
-      cosEyes(c, worn.yeux, C);
+      if (lite) cosSprPut(c, cosSprite('yeux:' + worn.yeux, 0.8, lite, (cc, CC) => cosEyes(cc, worn.yeux, CC))); else cosEyes(c, worn.yeux, C);
       c.restore();
     }
     if (worn.tete) {
       if (dead) { c.translate(-0.06 * C, -0.1 * C); c.rotate(-0.45); }
-      cosHat(c, worn.tete, C);
+      if (lite) cosSprPut(c, cosSprite('tete:' + worn.tete, 1.05, lite, (cc, CC) => cosHat(cc, worn.tete, CC))); else cosHat(c, worn.tete, C);
     }
   }
   c.restore();
@@ -5479,11 +5587,15 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
   v: VERSION, date: '3 décembre 2026',
-  sum: 'Une chaussette au bout de la queue, et des flèches bien plus pratiques sur téléphone.',
+  sum: 'Une chaussette au bout de la queue, des fantômes habillés en 1v1, et des flèches bien plus pratiques sur téléphone.',
   parts: [
     ['Cosmétiques', [
       'Nouvel emplacement « Bout de la queue » et sa chaussette arc-en-ciel : remplis avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases).',
-      'La guirlande lumineuse se gagne en atteignant 3 000 points en classique sans utiliser de trèfle.']],
+      'La guirlande lumineuse se gagne en atteignant 3 000 points en classique sans utiliser de trèfle.',
+      'En 1v1, le fantôme de ton adversaire porte ses cosmétiques (et le tien porte les tiens chez lui), sans rien perdre en fluidité.']],
+    ['1v1', [
+      'Impossible de gagner avec moins de points : quand un joueur meurt, l’autre gagne tout de suite s’il a déjà plus de points, sinon il doit le dépasser avant de mourir.',
+      'Le score est figé dès la mort et ne peut plus baisser. Si la base n’est pas à jour, le 1v1 se met en pause au lieu de mal arbitrer.']],
     ['Commandes', [
       'Une grande croix sous le plateau, quatre touches de même taille. Toute la croix réagit : un appui entre deux flèches va à la plus proche.',
       'L’indication « Glisse dans une direction pour partir » est de nouveau posée sur le plateau.']]
@@ -5979,6 +6091,10 @@ function bindUI() {
    moment, chacun voit l'autre en fantôme. Victoire aux points : quand l'un meurt, son
    score devient la cible, et l'autre gagne dès qu'il la dépasse.
    ===================================================================== */
+/* 1.3.3 : numéro des règles de l'arbitre attendu dans la base (victoire aux points, score figé à la mort).
+   Une base pas encore mise à jour arbitrerait avec d'anciennes règles : le 1v1 reste alors en pause. */
+const DUEL_RULES = 2;
+const duelRulesOk = d => !!d && d.rules >= DUEL_RULES;
 const DU = { me: null, at: 0, loadingMe: false, err: null, busy: false, q: null, ladder: null, ladderAt: 0, ladderErr: 0, news: {} };
 let L = null;   /* le match en cours */
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -6042,9 +6158,9 @@ function duelStat(id, res, ms, tier) {
 
 /* ---------- L'écran 1v1 ---------- */
 const DU_RULES = '<details class="du-rules"><summary>Comment ça marche</summary><ul>' +
-  '<li><b>Match à mort en direct</b> contre un joueur de ton niveau, au même moment et sur le même plateau : mêmes pommes, mêmes rochers, mêmes calculs.</li>' +
-  '<li><b>Victoire aux points.</b> Quand l’un meurt, son score devient la cible : l’autre gagne dès qu’il la dépasse, et perd s’il meurt sans l’avoir dépassée. S’il a déjà plus de points, il gagne tout de suite.</li>' +
-  '<li>Ton adversaire apparaît en fantôme, en direct : son trèfle, son invincibilité et ses rochers aussi. Vous ne pouvez pas vous percuter.</li>' +
+  '<li><b>Match en direct</b> contre un joueur de ton niveau, au même moment et sur le même plateau : mêmes pommes, mêmes rochers, mêmes calculs.</li>' +
+  '<li><b>Victoire aux points.</b> Quand l’un meurt, son score devient la cible : l’autre gagne dès qu’il la dépasse, et perd s’il meurt sans l’avoir dépassée. S’il a déjà plus de points, il gagne tout de suite. Le gagnant a toujours le plus de points.</li>' +
+  '<li>Ton adversaire apparaît en fantôme, en direct, avec ses cosmétiques : son trèfle, son invincibilité et ses rochers aussi. Vous ne pouvez pas vous percuter.</li>' +
   '<li>Pas de pause : quitter l’appli plus de 15 secondes, c’est comme mourir (abandon).</li>' +
   '<li><b>Divisions</b> : Bronze, Argent, Or, Platine et Diamant (1, 2 puis 3), puis Maître et Légende (400 PL en Maître). 100 PL pour monter.</li>' +
   '<li>Victoire : environ +20 PL (davantage si tu es classé sous ton vrai niveau, +5 en série de 3). Défaite : environ −20 PL. Les 5 premiers duels comptent double.</li>' +
@@ -6106,14 +6222,19 @@ function renderDuel() {
   const from = fresh.length ? fresh[fresh.length - 1] : null;
   let h = from ? duelCard(from.tier_before, from.lp_before, from.tier_before > 0 || from.lp_before > 0 || me.played, extra) : duelCard(me.tier, me.lp, me.played, extra);
   if (unseen.length) h += '<h3 class="du-h">' + (unseen.length > 1 ? unseen.length + ' résultats t’attendaient' : 'Un résultat t’attendait') + '</h3><ol class="du-hist news">' + unseen.map(histRow).join('') + '</ol>';
-  h += '<button class="btn primary big du-go" id="btnDuelGo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-vs"/></svg>Rechercher un adversaire</button>';
+  const rulesOk = duelRulesOk(D0);
+  h += rulesOk ? '<button class="btn primary big du-go" id="btnDuelGo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-vs"/></svg>Rechercher un adversaire</button>'
+    : '<div class="du-pause" id="duPause"><b>Le 1v1 classé est en pause</b><p>La base de données doit être mise à jour avant de nouveaux matchs, pour que la victoire aux points soit bien arbitrée.</p>' +
+      '<small>Pour l’administrateur : relancer le script supabase.sql en entier dans Supabase (SQL Editor), puis toucher « Vérifier ».</small>' +
+      '<button class="btn small" id="btnDuelRules">Vérifier</button></div>';
   h += '<p class="du-wait">' + (D0.queue ? (D0.queue > 1 ? D0.queue + ' joueurs cherchent' : 'Un joueur cherche') + ' un adversaire en ce moment' : 'Personne dans la file pour l’instant') +
     (D0.live ? ' · ' + plural(D0.live, 'match') + ' en cours' : '') + '</p>';
   const old = hist.filter(x => DU.news[x.id] !== 'open');
   if (old.length) h += '<h3 class="du-h">Derniers duels</h3><ol class="du-hist">' + old.slice(0, 10).map(histRow).join('') + '</ol>';
   h += DU_RULES;
   box.innerHTML = h;
-  $('btnDuelGo').onclick = duelSearch;
+  if (rulesOk) $('btnDuelGo').onclick = duelSearch;
+  else $('btnDuelRules').onclick = () => { $('btnDuelRules').disabled = true; duelRefreshMe(); };
   if (fresh.length) duelNews(fresh, me);
 }
 function duelNews(list, me) {
@@ -6214,6 +6335,11 @@ function duelBackToScreen() { liveStop(); dfxHide(); toMenu(); openDuel(); }
 async function duelSearch() {
   if (DU.busy || !LB.duel.ok) return;
   if (!Save.pseudo) { openDuel(); return; }
+  /* Jamais de match arbitré par une base aux anciennes règles. */
+  if (!duelRulesOk(DU.me)) {
+    try { DU.me = await LB.duel.me(); DU.err = null; } catch (e) { DU.err = e; }
+    if (!duelRulesOk(DU.me)) { duelBackToScreen(); return; }
+  }
   liveStop();
   DU.busy = true;
   Sfx.unlock();
@@ -6230,6 +6356,7 @@ async function duelSearch() {
     try {
       const r = await LB.duel.join();
       q.fails = 0;
+      if (r && !duelRulesOk(r)) { queueStop(q); DU.busy = false; DU.me = null; LB.duel.leave().catch(() => {}); if (q === DU.q) duelBackToScreen(); return; }
       if (r && r.state === 'match') { queueStop(q); DU.busy = false; duelMatchFound(r.match, performance.now() - t0); return; }
       const info = $('qInfo');
       if (info && q.on) info.textContent = r.others ? (r.others > 1 ? r.others + ' joueurs cherchent aussi' : 'Un autre joueur cherche aussi') + ' : l’écart de niveau accepté s’élargit avec l’attente.'
@@ -6374,8 +6501,9 @@ function liveSend() {
 async function liveTick() {
   const me = L;
   if (!me || me.busy || me.done) return;
-  /* Appli en arrière-plan : on se tait (le jeu est figé). Au-delà de 15 s, l'arbitre compte un abandon. */
-  if (document.hidden) return;
+  /* Appli en arrière-plan : on se tait (le jeu est figé). Au-delà de 15 s, l'arbitre compte un abandon.
+     Une fois mort, on continue de donner des nouvelles : l'arbitre doit connaître le score final. */
+  if (document.hidden && me.myDead === null && G.state !== 'dying' && G.state !== 'between') return;
   if (me.myDead === null && (G.state === 'dying' || G.state === 'between')) me.myDead = Math.round(G.playMs);
   me.busy = true;
   me.lastTick = performance.now();
@@ -7214,7 +7342,7 @@ function boot() {
       surroundWithSnails, occSet, setTheme, startEvent, die, fatal, hitAt, interval, finishRun, addScore, uiScoreChanged,
       snSpawn, startLoop, safeSpot, spawnApple, Rib, PTS, THEMES, themeIdx,
       DU, TIERS, duelSearch, duelCancel, duelRefreshMe, openDuel, duelKinds, ghostParse, ghostInit, ghostUpdate, recEnd, dfxEnd, tierBadge, liveTick,
-      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf, ringCheck,
+      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf, ringCheck, cosCode, cosParse, drawGhost, ctx, parseTokens, recNew, buildSamples,
       get L() { return L; },
       get R() { return R; },
       force(...kinds) { G.force.push(...kinds); },
