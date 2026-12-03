@@ -180,7 +180,7 @@ body:not(.wide) .toast canvas{width:28px;height:28px}
 @keyframes lfarc{0%,14%{stroke-dasharray:0 490}40%,100%{stroke-dasharray:var(--len) 490}}
 @keyframes lfword{0%,18%{transform:scale(3.4) rotate(-10deg);opacity:0}28%{transform:scale(.92) rotate(-4deg);opacity:1}34%{transform:scale(1.06) rotate(-4deg)}40%,84%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.5) translateY(-60px) rotate(-4deg);opacity:0}}
 @keyframes lfsub{0%,48%{transform:rotate(-3deg) scale(0);opacity:0}56%{transform:rotate(-3deg) scale(1.12);opacity:1}62%,86%{transform:rotate(-3deg) scale(1);opacity:1}100%{transform:rotate(-3deg) translateY(20px);opacity:0}}
-/* (1.3.4) Ici traînait un bout de règle orphelin (sans sélecteur) qui avalait la règle suivante : l'indication
+/* (1.3.3) Ici traînait un bout de règle orphelin (sans sélecteur) qui avalait la règle suivante : l'indication
    « Glisse dans une direction » n'était plus posée sur le plateau et prenait 40 px sous lui. */
 #hint{position:absolute;left:0;right:0;bottom:calc(var(--gutter) + 16px);z-index:12;display:flex;justify-content:center;pointer-events:none;line-height:1.2;transition:opacity .2s}
 #hint span{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--cream);font-weight:700;font-size:14px;padding:9px 17px;border-radius:999px;animation:hintbob 1.3s ease-in-out infinite}
@@ -206,9 +206,11 @@ body.touch .quiz-choices button small{display:none}
 .quiz-hint{font-size:12.5px;font-weight:700;opacity:.72;margin-top:10px}
 
 /* ---------- Flèches tactiles ---------- */
-/* 1.3.4, d'après le dessin d'Oscar : une grande croix juste sous le plateau. Haut et bas larges, gauche et
-   droite hautes, centrées entre les deux. Toute la croix réagit : un appui dans un creux va à la flèche la plus proche. */
-#pad{display:none;width:var(--pad-w,280px);height:calc(var(--pad-w,280px) * .771);margin-top:2px;flex:none;touch-action:none;position:relative;z-index:2}
+/* 1.3.3, d'après les dessins d'Oscar : une grande croix sous le plateau. Quatre touches de même taille :
+   haut et bas couchées (plus larges que hautes), l'une sous l'autre ; gauche et droite debout (le même
+   rectangle tourné d'un quart de tour), centrées sur la jonction. Toute la croix réagit : un appui dans un
+   creux va à la flèche la plus proche. Touche a × 0,833a, écart 0,07a ; croix 2,806a × 1,736a. */
+#pad{display:none;width:var(--pad-w,300px);height:calc(var(--pad-w,300px) * .6187);margin-top:2px;flex:none;touch-action:none;position:relative;z-index:2}
 body.touch.pad-on:not(.land) #pad{display:block}
 /* Les flèches s'effacent hors partie (la place reste réservée, le plateau ne saute pas). */
 body:not(.playing) #pad{visibility:hidden}
@@ -216,12 +218,12 @@ body:not(.playing) #pad{visibility:hidden}
 .screen:has(~ .screen:not([hidden])){visibility:hidden}
 body[data-state="menu"] #pad{visibility:hidden}
 #pad button{position:absolute;border:3px solid var(--ink);border-radius:22px;background:var(--cream);box-shadow:0 5px 0 var(--ink);display:grid;place-items:center;
-  font-size:clamp(22px,calc(var(--pad-w,280px) * .115),38px);padding:0;color:var(--ink);touch-action:none;transition:transform .05s,box-shadow .05s,background .05s}
+  font-size:clamp(22px,calc(var(--pad-w,300px) * .105),38px);padding:0;color:var(--ink);touch-action:none;transition:transform .05s,box-shadow .05s,background .05s}
 #pad button.down{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--gold)}
-#pad .u{left:30%;width:40%;top:0;height:42.6%}
-#pad .d{left:30%;width:40%;top:57.4%;height:42.6%}
-#pad .l{left:0;width:25.7%;top:22.2%;height:55.6%}
-#pad .r{left:74.3%;width:25.7%;top:22.2%;height:55.6%}
+#pad .u{left:32.18%;width:35.64%;top:0;height:47.99%}
+#pad .d{left:32.18%;width:35.64%;top:52.01%;height:47.99%}
+#pad .l{left:0;width:29.69%;top:21.2%;height:57.6%}
+#pad .r{left:70.31%;width:29.69%;top:21.2%;height:57.6%}
 
 /* ---------- Boutons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--display);font-size:19px;line-height:1;padding:13px 20px 14px;
@@ -974,7 +976,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.4</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.3</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1003,7 +1005,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
 
 <script>
 /* =====================================================================
-   Snaque — version 1.3.4
+   Snaque — version 1.3.3
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -1025,7 +1027,7 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.3.4';
+const VERSION = '1.3.3';
 const COLS = 17, ROWS = 15;
 const T = {
   TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
@@ -5477,14 +5479,14 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
   v: VERSION, date: '3 décembre 2026',
-  sum: 'Des flèches bien plus pratiques sur téléphone.',
+  sum: 'Une chaussette au bout de la queue, et des flèches bien plus pratiques sur téléphone.',
   parts: [
+    ['Cosmétiques', [
+      'Nouvel emplacement « Bout de la queue » et sa chaussette arc-en-ciel : remplis avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases).',
+      'La guirlande lumineuse se gagne en atteignant 3 000 points en classique sans utiliser de trèfle.']],
     ['Commandes', [
-      'Une grande croix juste sous le plateau : haut et bas larges, gauche et droite hautes, entre les deux.',
-      'Toute la croix réagit : un appui entre deux flèches va à la plus proche.',
-      'L’indication « Glisse dans une direction pour partir » est de nouveau posée sur le plateau.']],
-    ['Rappel de la 1.3.3', [
-      'Une chaussette au bout de la queue, et la guirlande « Sans filet ».']]
+      'Une grande croix sous le plateau, quatre touches de même taille. Toute la croix réagit : un appui entre deux flèches va à la plus proche.',
+      'L’indication « Glisse dans une direction pour partir » est de nouveau posée sur le plateau.']]
   ]
 };
 function renderInfo() {
@@ -6964,9 +6966,9 @@ function resize() {
   const fixed = padV + hudH + 4 + 2 * gut;
   /* Écran large : il reste de la place de chaque côté du cadre pour les effets et les messages.
      Sinon on réserve une bande sous le cadre, pour que rien ne recouvre jamais les cases. */
-  /* La croix des flèches (1.3.4) : 70 % de la largeur (220 à 340 px), hauteur = 0,771 × largeur, + 12 px d'ombre et de marge.
-     Si la hauteur manque, elle rapetisse d'abord (jusqu'à 200 px de large), puis c'est le plateau. */
-  const PAD_K = 0.771, padWant = wantPad ? clamp(Math.round((W - padH) * 0.7), 220, 340) : 0;
+  /* La croix des flèches (1.3.3) : 78 % de la largeur (230 à 370 px), hauteur = 0,6187 × largeur, + 12 px d'ombre et de marge.
+     Si la hauteur manque, elle rapetisse d'abord (jusqu'à 220 px de large), puis c'est le plateau. */
+  const PAD_K = 0.6187, padWant = wantPad ? clamp(Math.round((W - padH) * 0.78), 230, 370) : 0;
   let padW = padWant, padRoom = wantPad ? Math.round(padW * PAD_K) + 12 : 0, lane = 0;
   let cell = Math.max(11, Math.min(availW / COLS, (H - fixed - padRoom) / ROWS, 46));
   const side = (W - padH - cell * COLS - 2 * gut) / 2;
@@ -6975,7 +6977,7 @@ function resize() {
     const rest = H - fixed - Math.min(availW / COLS, 46) * ROWS;
     lane = clamp(rest - padRoom, 40, 56);
     if (wantPad && rest - lane < padRoom) {
-      padW = clamp(Math.floor((rest - lane - 12) / PAD_K), 200, padWant);
+      padW = clamp(Math.floor((rest - lane - 12) / PAD_K), 220, padWant);
       padRoom = Math.round(padW * PAD_K) + 12;
     }
     cell = Math.max(11, Math.min(availW / COLS, (H - fixed - padRoom - lane) / ROWS, 46));
