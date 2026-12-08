@@ -249,13 +249,7 @@ body[data-state="menu"] #pad{visibility:hidden}
 .logo-word{display:flex;font-family:var(--display);font-weight:400;font-size:clamp(52px,16.5vw,118px);line-height:.95;--o:5px;white-space:nowrap}
 .logo-word>span{display:inline-block;position:relative;animation:letter .75s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--i)*75ms + 80ms)}
 /* La feuille fait l'accent aigu du É : pointe en bas à gauche, elle monte vers la droite. */
-/* La queue du Q de Snaque est une langue de serpent qui frétille. */
 .logo-word .q{z-index:2}
-.logo-word .tongue{position:absolute;left:60%;top:79%;width:.34em;height:.075em;background:#E8344E;border:3px solid var(--ink);border-radius:999px;transform-origin:0 50%;transform:rotate(40deg);animation:tongue 2.2s ease-in-out infinite}
-.logo-word .tongue::before,.logo-word .tongue::after{content:"";position:absolute;right:-.1em;top:50%;width:.14em;height:.06em;margin-top:-.03em;background:#E8344E;border:2.5px solid var(--ink);border-radius:999px;transform-origin:0 50%}
-.logo-word .tongue::before{transform:rotate(-38deg)}
-.logo-word .tongue::after{transform:rotate(38deg)}
-@keyframes tongue{0%,58%,100%{transform:rotate(40deg) scaleX(1)}64%{transform:rotate(32deg) scaleX(1.25)}70%{transform:rotate(46deg) scaleX(.85)}76%{transform:rotate(34deg) scaleX(1.2)}82%{transform:rotate(40deg) scaleX(1)}}
 .ribbon{position:relative;z-index:0;margin-top:2px;font-family:var(--script);font-size:clamp(18px,5.6vw,30px);line-height:1.15;color:var(--cream);background:var(--red);border:3px solid var(--ink);padding:1px 22px 5px;box-shadow:0 4px 0 var(--ink);transform:rotate(1.5deg);animation:ribbonin .6s cubic-bezier(.2,1.5,.4,1) .5s both;white-space:nowrap}
 .ribbon::before,.ribbon::after{content:"";position:absolute;top:7px;width:20px;height:100%;background:var(--red-d);z-index:-1}
 .ribbon::before{left:-15px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,42% 50%)}
@@ -418,7 +412,7 @@ body.land .menu-card{width:min(330px,46%);gap:7px}
 body.land .btn.big{font-size:22px;padding:10px 18px 12px}
 body.land .podium{display:none}
 @media (prefers-reduced-motion:reduce){
-  #rays,.logo-word .tongue,#hint span,#hint svg,.combo[data-m="5"]{animation:none}
+  #rays,#hint span,#hint svg,.combo[data-m="5"]{animation:none}
   .panel,.screen,.menu-card,.logo-word>span,.ribbon{animation-duration:.01s;animation-delay:0s}
 }
 body.calm #rays{animation:none}
@@ -489,6 +483,14 @@ body.mode-duel #btnPause{visibility:hidden}
 .cos-lv{font-style:normal;font-size:11px;letter-spacing:-.05em;color:#E3A008;-webkit-text-stroke:.4px var(--ink)}
 .cos-lv.lv3{color:#FF6FAE}
 .cos-lv.lv4{color:#9B4DFF;font-weight:800;letter-spacing:0;-webkit-text-stroke:0;font-size:10.5px;text-transform:uppercase}
+/* 1.4.0 : anneaux de champion (pas de choix : ils sont au 1er de chaque classement « Toujours ») */
+.cos-lv.lv5{color:#E3A008;font-weight:800;letter-spacing:0;-webkit-text-stroke:0;font-size:10.5px;text-transform:uppercase}
+.cos-note{font-size:12px;font-weight:600;line-height:1.35;opacity:.75;margin:0 2px 2px}
+div.cos-card.ring{cursor:default}
+div.cos-card.ring:active{transform:none;box-shadow:0 3px 0 var(--ink)}
+div.cos-card.ring.on{outline-color:#E3A008}
+div.cos-card.ring.on .cos-st{background:#E3A008}
+.lb-ring{width:15px;height:15px;flex:none;vertical-align:-2px;margin-left:4px;display:inline-block}
 .cos-new{font-style:normal;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--red);color:#fff;padding:2px 6px 1px;border-radius:999px;vertical-align:2px}
 .cos-bar{display:block;height:6px;border-radius:999px;background:rgba(42,27,61,.14);overflow:hidden;margin-top:3px}
 .cos-bar i{display:block;height:100%;background:var(--leaf);border-radius:999px}
@@ -804,7 +806,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
       <button class="iconbtn fs-btn" type="button" aria-label="Plein écran"><svg class="ic fs-o" viewBox="0 0 24 24"><use href="#i-fs"/></svg><svg class="ic fs-x" viewBox="0 0 24 24"><use href="#i-fsx"/></svg></button>
     </div>
     <h1 class="logo" aria-label="Snaque, chaque pomme a son pépin">
-      <span class="logo-word ol" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">N</span><span style="--i:2">A</span><span class="q" style="--i:3">Q<i class="tongue"></i></span><span style="--i:4">U</span><span style="--i:5">E</span></span>
+      <span class="logo-word ol" aria-hidden="true"><span style="--i:0">S</span><span style="--i:1">N</span><span style="--i:2">A</span><span class="q" style="--i:3">Q</span><span style="--i:4">U</span><span style="--i:5">E</span></span>
       <span class="ribbon" aria-hidden="true">Chaque pomme a son pépin</span>
     </h1>
     <div class="menu-card">
@@ -981,7 +983,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
   </section>
 </div>
 
-<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.3.3</span></div>
+<div id="ver" aria-hidden="true"><span class="nm">Snaque </span><span id="verN">v1.4.0</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1010,7 +1012,7 @@ body.mode-duel .vsb{grid-area:card;display:grid;grid-template-columns:minmax(0,1
 
 <script>
 /* =====================================================================
-   Snaque — version 1.3.3
+   Snaque — version 1.4.0
    ---------------------------------------------------------------------
    CLASSEMENT EN LIGNE : colle ici l'adresse de ta base et sa clé publique.
 
@@ -1032,13 +1034,14 @@ const DB_KEY = 'sb_publishable_sLrr5HP0pl28iTeo7l1itA_VDQ7Qy7Y';
 'use strict';
 
 /* ---------- Constantes de jeu ---------- */
-const VERSION = '1.3.3';
+const VERSION = '1.4.0';
 const COLS = 17, ROWS = 15;
 const T = {
-  TURBO: 4000, BRAMBLE: 10000, BRAMBLE_LIFE: 10000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
+  TURBO: 4000, BRAMBLE: 8000, BRAMBLE_LIFE: 8000, INV: 10000, QUAKE: 4000, SNAIL: 5000,
   HUNTER: 10000, MINI: 5000, MINER: 10000, DRAGON: 10000, QUIZ: 8000, CLOVER: 3000,
   SHED: 1000, ROCK_FALL: 900, SPAWN: 950,
-  LOOP: 2900, SN_NEXT: 1200
+  LOOP: 2900, SN_NEXT: 1200,
+  SLOW: 500   /* 1.4.0 : ralenti de reprise (après une pause, la pomme de Newton, une boucle) */
 };
 /* Points de la 1.2. */
 const PTS = {
@@ -1060,7 +1063,7 @@ const APPLES = {
   green:  { name: 'Granny rikiki',     tag: 'Mue',        c: '#35B34A', d: '#1F7F33', w: 9,  at: 5,  desc: 'Tu mues : la moitié de ta longueur tombe en poussière.' },
   blue:   { name: 'Pomme volte-face',  tag: 'Demi-tour',  c: '#3D7BFF', d: '#2350C7', w: 8,  at: 7,  desc: 'Demi-tour : ta queue devient ta tête.' },
   brown:  { name: 'Pomme de pin',      tag: 'Invincible', c: '#B06A30', d: '#74421A', w: 4,  at: 8,  desc: 'Invincible 10 s : tu casses tout et tu traverses les bords.' },
-  violet: { name: 'Pomme-ronce',       tag: 'Ronces',     c: '#9B4DFF', d: '#6A27C4', w: 8,  at: 9,  desc: 'Pendant 10 s, des ronces poussent derrière ta queue.' },
+  violet: { name: 'Pomme-ronce',       tag: 'Ronces',     c: '#9B4DFF', d: '#6A27C4', w: 8,  at: 9,  desc: 'Pendant 8 s, des ronces poussent derrière ta queue (chacune reste 8 s).' },
   beige:  { name: 'Pomme de terre',    tag: 'Séisme',     c: '#E3C48E', d: '#B8945A', w: 6,  at: 11, desc: 'Tremblement de terre de 4 s. Deux rochers s’effondrent.' },
   pink:   { name: 'Pomme de Newton',   tag: 'Calcul',     c: '#FF6FAE', d: '#D4437F', w: 7,  at: 12, desc: 'Calcul mental : 8 s pour trouver la bonne réponse, sinon c’est perdu.' },
   black:  { name: 'Pomme de discorde', tag: 'SNARNAQUE',  c: '#3A2C4A', d: '#1B1226', w: 7,  at: 13, desc: 'Un SNARNAQUE te coupe la route pendant 10 s. Piège-le contre un mur ou ton corps.' },
@@ -1231,7 +1234,9 @@ const TIERS = (() => {
   return out;
 })();
 function skinNow() { const s = SKINS[Save.skin] || SKINS[0]; return (Save.best.classic || 0) >= s.need ? s : SKINS[0]; }
-function buzz(ms) { if (!Save.set.haptic) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
+/* 1.4.0 : vrai pendant que la partie de démonstration de l'accueil joue (ni son, ni vibration, ni message, ni sauvegarde). */
+let DEMO_RUN = false;
+function buzz(ms) { if (DEMO_RUN || !Save.set.haptic) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* pas de vibreur */ } }
 
 let NOW = performance.now();
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1364,7 +1369,7 @@ const Sfx = (() => {
   };
 
   function play(name, a) {
-    if (!Save.set.sound) return;
+    if (DEMO_RUN || !Save.set.sound) return;
     const c = ctx();
     if (!c) return;
     if (c.state === 'suspended') c.resume().catch(() => {});
@@ -1451,8 +1456,8 @@ function floater(x, y, text, color, size) {
   FX.floats.push({ x, y, text, color: color || CREAM, size: size || 0.6, t: 0, max: 1000 });
   if (FX.floats.length > 14) FX.floats.shift();
 }
-function ripple(x, y, str, color) {
-  FX.ripples.push({ x, y, t: 0, str: str || 1, color: color || '#ffffff' });
+function ripple(x, y, str, color, o) {
+  FX.ripples.push({ x, y, t: -((o && o.delay) || 0), str: str || 1, color: color || '#ffffff', far: (o && o.far) || 9 });
   if (FX.ripples.length > 7) FX.ripples.shift();
 }
 function shake(a) { FX.trauma = Math.min(1, FX.trauma + a); }
@@ -1567,6 +1572,7 @@ let R = { kind: Math.random, pos: Math.random, misc: Math.random };
 
 function setState(s) {
   G.state = s;
+  if (DEMO_RUN) return;   /* la démonstration de l'accueil ne touche pas à l'interface */
   document.body.dataset.state = s;
   document.body.classList.toggle('playing', s === 'play' || s === 'ready' || s === 'banner' || s === 'quiz' || s === 'dying' || s === 'loop' || s === 'timeup');
 }
@@ -1704,7 +1710,7 @@ function step() {
    serpent fait au moins la longueur du tour. On garde la meilleure couverture de la partie. */
 const RING_N = 2 * (COLS + ROWS) - 4;
 function ringCheck() {
-  if (G.mode === 'sn' || G.state !== 'play' || G.snake.length < 20) return;
+  if (DEMO_RUN || G.mode === 'sn' || G.state !== 'play' || G.snake.length < 20) return;
   const on = new Set();
   for (const p of G.snake) if (p.x === 0 || p.y === 0 || p.x === COLS - 1 || p.y === ROWS - 1) on.add(KEY(p.x, p.y));
   if (on.size + 28 < RING_N) { G.run.ring = Math.max(G.run.ring, on.size); return; }
@@ -1768,6 +1774,7 @@ function eat() {
     G.bulges.push({ s: 0, a: 0.34 });
     G.run.white++;
     fxEat(a, PTS.white, false);
+    ripple(a.x, a.y, 2.2, '#FFFFFF', { far: 26, delay: 260 });
     addScore(PTS.white, head.x, head.y, '#DFF4FF', 'Blanche-Neige +' + PTS.white);
     if (G.snails.length) { fxSnailsLeave(G.snails); G.snails = []; G.snailLeft = 0; }
     if (G.apples >= 6 && (G.apples - 6) % 20 === 0) G.events.push('brunchito');
@@ -1813,7 +1820,7 @@ function eat() {
 function spawnApple() {
   if (G.mode === 'sn') { G.apple = null; return; }
   /* Tous les 5 000 points, la pomme suivante est la pomme blanche. */
-  const white = G.score >= PTS.loopEvery * G.loop;
+  const white = !DEMO_RUN && G.score >= PTS.loopEvery * G.loop;
   const duel = G.mode === 'duel';
   let snails = !white && G.apples >= 5 && (duel ? dr('snail', G.apples)() : R.misc()) < 1 / 7;
   const taken = occSet(false), head = G.snake[0];
@@ -2000,8 +2007,8 @@ function updateHunters(dt) {
       if (h.left <= 0) { hunterLeave(h); continue; }
     }
     h.acc += dt;
-    /* 20 % plus rapide que le joueur ; dans Mort aux SNARNAQUES, il part à +8 % et atteint +20 % en 7 prises. */
-    const hi = interval() / (h.endless ? 1.08 + 0.12 * snSkill() : 1.2);
+    /* 20 % plus rapide que le joueur ; dans Mort aux SNARNAQUES (1.4.0), jamais plus rapide que lui. */
+    const hi = interval() / (h.endless ? snSpeed(h) : 1.2);
     let guard = 0;
     while (h.state === 'hunt' && G.hunters.includes(h) && h.acc >= hi && guard++ < 3) { h.acc -= hi; if (h.endless) hunterStepSmart(h); else hunterStep(h); }
   }
@@ -2056,28 +2063,28 @@ function hunterLeave(h) {
 /* L'IA de Mort aux SNARNAQUES apprend au fil des prises : très piégeable au début, redoutable après 7 prises.
    skill 0 : il fonce droit sur ta tête, voit mal les pièges et réagit souvent trop tard quand ton corps
    lui coupe la route. Il ne se jette jamais tout seul dans une impasse : il faut le piéger. */
-const snSkill = () => Math.min(1, G.kills / 7);
-function hunterStepSmart(h) {
-  const hd = h.cells[0], pl = G.snake[0], pd = G.queue.length ? G.queue[G.queue.length - 1] : G.dir, skill = snSkill();
-  const occ = new Set(), body = new Set();
-  for (const p of G.snake) { occ.add(KEY(p.x, p.y)); body.add(KEY(p.x, p.y)); }
-  for (let i = 0; i < h.cells.length - 1; i++) occ.add(KEY(h.cells[i].x, h.cells[i].y));
-  /* Par moments, ses yeux rougissent et il fonce sans réfléchir : c'est là qu'on le piège le plus facilement. */
-  const bold = ((G.clock + h.id * 997) % 4200) < 1300 + 1500 * (1 - skill);
-  h.bold = bold;
-  /* Ton corps vient de lui couper la route (la case devant lui était libre au pas d'avant) :
-     au début, il réagit souvent trop tard et s'écrase dessus. */
-  const ax = hd.x + h.dir.x, ay = hd.y + h.dir.y, ak = KEY(ax, ay);
-  const cut = body.has(ak) && h.aheadKey === ak && h.aheadFree;
-  if (cut && R.misc() > (0.35 + 0.6 * skill) * (bold ? 0.65 : 1)) { hunterDie(h, 'trap'); return; }
-  /* Plus il est malin, plus il mesure loin l'espace libre et anticipe ta tête. */
+/* 1.4.0 : Mort aux SNARNAQUES, une IA qu'on bat en la comprenant. Plus aucune mort au hasard :
+   - sa « vue » : le nombre de cases d'espace libre qu'il sait mesurer devant lui, de 4 cases au début
+     à 18 à la 20e prise (puis elle ne bouge plus) ; un piège plus grand que sa vue marche toujours ;
+   - il n'est jamais plus rapide que toi : 90 % de ta vitesse au début, 100 % à la 20e prise ;
+   - ses yeux regardent la direction qu'il va prendre au pas suivant ;
+   - coincé (moins d'espace que sa longueur + 3), il panique et ralentit ;
+   - ses moments de rage (aura rouge : 55 % du temps au début, 25 % à la 20e prise) réduisent sa vue
+     à 2 cases, et si tu lui coupes la route juste devant le nez pendant sa rage, il s'écrase (à coup sûr).
+   Il vise toujours un peu devant ta tête pour te couper la route. */
+const snSkill = () => Math.min(1, G.kills / 20);
+const snVision = () => Math.round(4 + 14 * snSkill());
+const snSpeed = h => (0.9 + 0.1 * snSkill()) * (h.panic ? 0.85 : 1);
+function snChoose(h, hd, dir, occ, noise) {
+  const pl = G.snake[0], pd = G.queue.length ? G.queue[G.queue.length - 1] : G.dir, skill = snSkill();
+  const vision = h.bold ? 2 : snVision();
+  /* À partir de la 8e prise, il évite aussi les cases où ta tête peut arriver au prochain pas. */
   const risky = new Set(occ);
-  if (skill >= 0.5) for (const o of DIR4) { if (o.x === -pd.x && o.y === -pd.y) continue; const x = pl.x + o.x, y = pl.y + o.y; if (inB(x, y)) risky.add(KEY(x, y)); }
-  const cap = Math.round(12 + 36 * skill);
+  if (skill >= 0.4 && !h.bold) for (const o of DIR4) { if (o.x === -pd.x && o.y === -pd.y) continue; const x = pl.x + o.x, y = pl.y + o.y; if (inB(x, y)) risky.add(KEY(x, y)); }
   const room = (sx, sy) => {
     const seen = new Set([KEY(sx, sy)]), q = [sx, sy];
     let n = 0;
-    while (q.length && n < cap) {
+    while (q.length && n < vision) {
       const y = q.pop(), x = q.pop();
       n++;
       for (const o of DIR4) {
@@ -2088,31 +2095,52 @@ function hunterStepSmart(h) {
     }
     return n;
   };
-  const lead = skill < 0.3 ? 0 : clamp(Math.round((Math.abs(hd.x - pl.x) + Math.abs(hd.y - pl.y)) / 3), 1, 1 + Math.round(3 * skill));
+  const lead = skill < 0.25 ? 0 : clamp(Math.round((Math.abs(hd.x - pl.x) + Math.abs(hd.y - pl.y)) / 3), 1, 1 + Math.round(2 * skill));
   const tx = clamp(pl.x + pd.x * lead, 0, COLS - 1), ty = clamp(pl.y + pd.y * lead, 0, ROWS - 1);
-  const need = Math.min(cap, h.cells.length + 3), needBase = Math.min(h.cells.length + 2, 10);
-  let best = null, bestS = Infinity;
-  for (const o of DIR4) {
-    if (o.x === -h.dir.x && o.y === -h.dir.y) continue;
+  /* Un espace est « sûr » s'il y voit au moins autant de cases que sa vue : un piège plus grand que sa vue le trompe. */
+  const need = vision, tight = Math.min(vision, h.cells.length + 3);
+  let best = null, bestS = Infinity, bestSpace = 0;
+  DIR4.forEach((o, i) => {
+    if (o.x === -dir.x && o.y === -dir.y) return;
     const nx = hd.x + o.x, ny = hd.y + o.y;
-    if (!inB(nx, ny) || occ.has(KEY(nx, ny))) continue;
+    if (!inB(nx, ny) || occ.has(KEY(nx, ny))) return;
     const space = room(nx, ny);
     let exits = 0;
     for (const e of DIR4) { const ex = nx + e.x, ey = ny + e.y; if (inB(ex, ey) && !occ.has(KEY(ex, ey)) && !(ex === hd.x && ey === hd.y)) exits++; }
-    let sc = Math.abs(nx - tx) + Math.abs(ny - ty) + R.misc() * (0.9 + 1.6 * (1 - skill));
-    /* Il ne se jette pas tout seul dans une impasse ; mais quand il fonce (aura rouge), au début, il se laisse enfermer. */
-    if (space < (bold && skill < 0.5 ? Math.min(needBase, 3) : needBase)) sc += 25 + (needBase - space) * 2;
-    else if (space < need && !bold) sc += (4 + 36 * skill) + (need - space) * (0.5 + 5.5 * skill);
-    if (exits <= 1 && !bold) sc += 1 + 4 * skill;
-    if (sc < bestS) { bestS = sc; best = o; }
-  }
-  if (!best) { hunterDie(h, 'trap'); return; }
+    let sc = Math.abs(nx - tx) + Math.abs(ny - ty) + noise[i] * (0.6 + 1.2 * (1 - skill));
+    if (space < need) sc += 25 + (need - space) * 2;
+    if (exits <= 1 && !h.bold) sc += 1 + 3 * skill;
+    if (sc < bestS) { bestS = sc; best = o; bestSpace = space; }
+  });
+  return { best, panic: !!best && bestSpace < tight };
+}
+function hunterStepSmart(h) {
+  const hd = h.cells[0];
+  const occ = new Set();
+  for (const p of G.snake) occ.add(KEY(p.x, p.y));
+  for (let i = 0; i < h.cells.length - 1; i++) occ.add(KEY(h.cells[i].x, h.cells[i].y));
+  h.bold = ((G.clock + h.id * 997) % 4200) < 1050 + 1250 * (1 - snSkill());
+  /* En rage, une route coupée juste devant lui (la case était libre au pas d'avant) : il s'écrase. */
+  const ak = KEY(hd.x + h.dir.x, hd.y + h.dir.y);
+  if (h.bold && h.aheadKey === ak && h.aheadFree && G.snake.some(p => KEY(p.x, p.y) === ak)) { hunterDie(h, 'trap'); return; }
+  if (!h.noise) h.noise = DIR4.map(() => R.misc());
+  const ch = snChoose(h, hd, h.dir, occ, h.noise);
+  if (!ch.best) { hunterDie(h, 'trap'); return; }
   h.prev = cp(h.cells);
-  h.cells = [{ x: hd.x + best.x, y: hd.y + best.y }].concat(h.cells.slice(0, -1));
-  h.dir = best;
-  const fx = hd.x + best.x * 2, fy = hd.y + best.y * 2;
+  h.cells = [{ x: hd.x + ch.best.x, y: hd.y + ch.best.y }].concat(h.cells.slice(0, -1));
+  h.dir = ch.best;
+  h.panic = ch.panic;
+  const nh = h.cells[0], fx = nh.x + h.dir.x, fy = nh.y + h.dir.y;
   h.aheadKey = KEY(fx, fy);
-  h.aheadFree = inB(fx, fy) && !occ.has(h.aheadKey);
+  h.aheadFree = inB(fx, fy) && !G.snake.some(p => p.x === fx && p.y === fy);
+  /* Son prochain pas, tel qu'il le voit maintenant (ses yeux le montrent) : même tirage, même choix,
+     sauf si tu changes la situation d'ici là. */
+  h.noise = DIR4.map(() => R.misc());
+  const occ2 = new Set();
+  for (const p of G.snake) occ2.add(KEY(p.x, p.y));
+  for (let i = 0; i < h.cells.length - 1; i++) occ2.add(KEY(h.cells[i].x, h.cells[i].y));
+  const nx = snChoose(h, h.cells[0], h.dir, occ2, h.noise);
+  h.next = nx.best || null;
 }
 function snSpawn() {
   G.snNext = 0;
@@ -2122,6 +2150,8 @@ function snSpawn() {
 }
 function snKill(h) {
   G.kills++;
+  /* 1.4.0 : chaque prise te rallonge d'une case, jusqu'à 20 (de quoi tendre de plus grands pièges). */
+  if (G.snake.length + G.grow < 20) G.grow++;
   const pts = 100 + 50 * (G.kills - 1);
   addScore(pts, h.cells[0].x, h.cells[0].y, '#FFE27A', 'Piégé ! +' + pts);
   fxSnKill(h, pts);
@@ -2267,6 +2297,7 @@ function makeChoices(answer) {
   return sh(Array.from(set).slice(0, 5));
 }
 function startQuiz() {
+  if (DEMO_RUN) return;   /* pas de calcul mental dans la démonstration */
   if (G.mode === 'duel') R.misc = dr('quiz', ++G.quizN);
   const q = makeQuestion();
   G.quiz = { text: q.text, answer: q.answer, choices: makeChoices(q.answer), left: T.QUIZ, end: NOW + T.QUIZ, locked: false, lastTick: 4 };
@@ -2292,6 +2323,7 @@ function answerQuiz(i) {
     G.quiz = null;
     uiQuizClose();
     setState('play');
+    slowStart();
     fxQuizOk();
     addScore(bonus, G.snake[0].x, G.snake[0].y, '#FF9CC8', 'Juste ! +' + bonus);
   }, 300);
@@ -2303,6 +2335,7 @@ function quizFail(cause) {
     G.quiz = null;
     uiQuizClose();
     setState('play');
+    slowStart();
     fatal(cause);
   }, 700);
 }
@@ -2336,6 +2369,7 @@ function endLoop() {
   G.loopFx = null;
   G.loop++;
   setState('play');
+  slowStart();
   G.acc = 0;
   G.manche++;
   G.loopStart = G.manche;
@@ -2403,10 +2437,20 @@ function updateDeath(dt) {
   if (d.t > 260 + dur + 430) finishRun();
 }
 
+/* 1.4.0 : au retour en jeu (pause, pomme de Newton, boucle), le temps du jeu repart doucement :
+   30 % de la vitesse, puis 100 % au bout d'une demi-seconde, le temps de se resituer. */
+function slowStart() { G.slowAt = NOW; }
+function slowK() {
+  if (!G.slowAt) return 1;
+  const k = (NOW - G.slowAt) / T.SLOW;
+  if (k >= 1 || k < 0) { G.slowAt = 0; return 1; }
+  return 0.3 + 0.7 * k * k;
+}
 function update(dt) {
   const st = G.state;
   if (G.live) liveGhost();
   if (st === 'play') {
+    if (G.slowAt) dt *= slowK();
     while (G.events.length && G.state === 'play') startEvent(G.events.shift());
     G.clock += dt;
     G.playMs += dt;
@@ -2453,7 +2497,9 @@ function turn(name) {
   }
   const last = G.queue.length ? G.queue[G.queue.length - 1] : G.dir;
   if ((d.x === last.x && d.y === last.y) || (d.x === -last.x && d.y === -last.y)) return;
-  if (G.queue.length < 3) G.queue.push(d);
+  /* 1.4.0 : deux virages d'avance au plus (assez pour un demi-tour) ; au-delà, la touche est ignorée,
+     comme avant à partir du 4e : une consigne trop vieille ne part plus en retard. */
+  if (G.queue.length < 2) G.queue.push(d);
   /* Un virage demandé en fin de déplacement part tout de suite. */
   if (G.state === 'play' && G.queue.length === 1 && G.acc > interval() * 0.45) G.acc = interval();
 }
@@ -3477,6 +3523,7 @@ function drawRipples(c) {
   if (!FX.ripples.length) return;
   const C = V.C;
   for (const r of FX.ripples) {
+    if (r.t < 0) continue;
     const reach = r.t / 40 + 1;
     const x0 = Math.max(0, Math.floor(r.x - reach)), x1 = Math.min(COLS - 1, Math.ceil(r.x + reach));
     const y0 = Math.max(0, Math.floor(r.y - reach)), y1 = Math.min(ROWS - 1, Math.ceil(r.y + reach));
@@ -3484,7 +3531,7 @@ function drawRipples(c) {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const d = Math.hypot(x - r.x, y - r.y), tau = r.t - d * 40;
       if (tau < 0 || tau > 280) continue;
-      const p = Math.sin(tau / 280 * Math.PI) * r.str * Math.max(0, 1 - d / 9);
+      const p = Math.sin(tau / 280 * Math.PI) * r.str * Math.max(0, 1 - d / (r.far || 9));
       if (p < 0.02) continue;
       const g = p * C * 0.07;
       c.globalAlpha = Math.min(0.6, p * 0.42);
@@ -3683,6 +3730,59 @@ function drawApple(c) {
   if (a.kind === 'white') halo(c, px, py, '#BFEFFF', C * (1.25 + (REDUCED ? 0 : 0.12 * Math.sin(NOW / 240))));
   else if (THEMES[V.theme].dark) halo(c, px, py, a.kind === 'black' ? '#FF4257' : APPLES[a.kind].c, C * 1.0);
   drawAppleAt(c, px, py, C * 0.335, a.kind, NOW, { rot, sx, sy });
+  /* 1.4.0 : la pomme qui fera venir Brunchito porte une petite pioche, celle de Lingo sa petite tête,
+     comme une notification (on sait à l'avance : 6e, 26e, 46e… pomme ; 15e, 35e…). */
+  const ev = appleEvent();
+  if (ev) drawBadge(c, px + C * 0.3, py - C * 0.32, ev, a.born);
+}
+function appleEvent() {
+  if (G.mode === 'sn') return null;
+  const n = G.apples + 1;
+  return n >= 6 && (n - 6) % 20 === 0 ? 'brunchito' : n >= 15 && (n - 15) % 20 === 0 ? 'lingo' : null;
+}
+const BADGES = new Map();
+function badgeSprite(kind) {
+  const C = V.C, k = V.dpr || 1, key = kind + '|' + C.toFixed(2) + '|' + k;
+  let sp = BADGES.get(key);
+  if (sp) return sp;
+  if (BADGES.size > 12) BADGES.clear();
+  const R = 0.3, n = Math.ceil(2 * R * C * k), cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const c = cv.getContext('2d'), ink = inkW(C), u = C * 1.2;
+  c.setTransform(k, 0, 0, k, n / 2, n / 2);
+  /* La bulle crème, comme une notification */
+  c.beginPath(); c.arc(0, 0, 0.24 * C, 0, TAU);
+  c.fillStyle = '#FFF4D6'; c.fill();
+  c.lineWidth = ink * 1.6; c.strokeStyle = INK; c.stroke();
+  if (kind === 'brunchito') {
+    /* Une petite pioche : manche en bois, fer courbe */
+    c.lineCap = 'round';
+    const stick = () => { c.beginPath(); c.moveTo(-0.09 * u, 0.11 * u); c.lineTo(0.05 * u, -0.04 * u); };
+    c.strokeStyle = INK; c.lineWidth = 0.07 * u + ink * 1.2; stick(); c.stroke();
+    c.strokeStyle = '#B5733A'; c.lineWidth = 0.07 * u; stick(); c.stroke();
+    const head = () => { c.beginPath(); c.moveTo(-0.08 * u, -0.105 * u); c.quadraticCurveTo(0.09 * u, -0.12 * u, 0.125 * u, 0.065 * u); };
+    c.strokeStyle = INK; c.lineWidth = 0.068 * u + ink * 1.2; head(); c.stroke();
+    c.strokeStyle = '#C9D1DC'; c.lineWidth = 0.068 * u; head(); c.stroke();
+  } else {
+    /* La petite tête de Lingo, le Roi des SNARNAQUES */
+    const keep = V.C;
+    try { V.C = C * 0.36; drawHead(c, 0.01 * C, 0.025 * C, -0.55, DRAGON, { kind: 'dragon', look: { x: 1, y: 0.3 }, scale: 1 }); }
+    finally { V.C = keep; }
+  }
+  sp = { cv, h: n / 2 / k };
+  BADGES.set(key, sp);
+  return sp;
+}
+function drawBadge(c, x, y, kind, born) {
+  const k = clamp((NOW - born - 220) / 340, 0, 1);
+  if (k <= 0) return;
+  const s = ease.back(k), sp = badgeSprite(kind);
+  c.save();
+  c.translate(x, y);
+  if (!REDUCED) c.rotate(Math.sin(NOW / 260) * 0.12);
+  c.scale(s, s);
+  c.drawImage(sp.cv, -sp.h, -sp.h, 2 * sp.h, 2 * sp.h);
+  c.restore();
 }
 
 /* ---------- Brunchito ---------- */
@@ -3846,10 +3946,23 @@ function drawHunters(c, air) {
       const tp = (NOW + h.id * 700) % 1800;
       drawHead(c, X(pts[0].x), Y(pts[0].y), h.ang, sk, {
         kind: h.kind, scale: scale * (mini ? 0.8 : dragon ? 1.14 : 1) * (h.bold && h.state === 'hunt' ? 1.08 : 1), alpha, face: h.bold && h.state === 'hunt' ? 'fierce' : undefined,
-        look: { x: G.snake[0].x - pts[0].x, y: G.snake[0].y - pts[0].y },
+        /* 1.4.0 : dans Mort aux SNARNAQUES, ses yeux regardent où il va au pas suivant. */
+        look: h.endless && h.next ? { x: h.next.x * 3, y: h.next.y * 3 } : { x: G.snake[0].x - pts[0].x, y: G.snake[0].y - pts[0].y },
         tongue: tp < 300 ? Math.sin(tp / 300 * Math.PI) : 0
       });
       c.restore();
+      /* Coincé : il panique (gouttes de sueur). */
+      if (h.panic && h.state === 'hunt' && h.endless) {
+        const hx = X(pts[0].x), hy = Y(pts[0].y), ph = (NOW % 600) / 600;
+        for (let k = 0; k < 2; k++) {
+          const u = (ph + k * 0.5) % 1, dx = (k ? 1 : -1) * C * (0.32 + 0.12 * u), dy = -C * 0.42 + u * C * 0.5;
+          c.globalAlpha = alpha * (1 - u);
+          c.fillStyle = '#7FD3FF'; c.strokeStyle = INK; c.lineWidth = Math.max(1, C * 0.035);
+          c.beginPath(); c.moveTo(hx + dx, hy + dy - C * 0.1); c.quadraticCurveTo(hx + dx + C * 0.07, hy + dy + C * 0.02, hx + dx, hy + dy + C * 0.04);
+          c.quadraticCurveTo(hx + dx - C * 0.07, hy + dy + C * 0.02, hx + dx, hy + dy - C * 0.1); c.fill(); c.stroke();
+        }
+        c.globalAlpha = 1;
+      }
     }
     if (h.state === 'spawn') {
       /* Un panneau « ! » prévient de son arrivée. */
@@ -3982,11 +4095,11 @@ function drawGhost(c) {
   const invOn = invLeft > 0 && (invLeft > 2000 || REDUCED || Math.floor(invLeft / 140) % 2 === 0);
   const rimC = invOn ? (gh.invClover ? '#7BE27F' : 'hsl(' + (Math.round(NOW / 4) % 360) + ' 95% 62%)') : sk.rim;
   /* 1.3.3 : les accessoires que l'adversaire porte dans son profil, sur le même calque (translucides comme lui). */
-  const worn = gh.g.cos, dressed = !!worn && !!(worn.tete || worn.yeux || worn.corps || worn.queue);
+  const worn = gh.g.cos, dressed = !!worn && !!(worn.tete || worn.yeux || worn.corps || worn.queue || worn.rings);
   const face = gh.done && gh.g.died ? 'dead' : invLeft > 0 ? 'cool' : 'idle';
   drawTube(g, sm, sk, { shadow: false, rimColor: invOn ? rimC : undefined });
   drawHead(g, X(pts[0].x), Y(pts[0].y), gh.ang, sk, { face, mouth: 0, look: null, blink: (NOW % 4100) < 130, tongue: 0, scale: 1, rimColor: rimC, eyewear: dressed && !!worn.yeux });
-  if (dressed) drawCos(g, { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: gh.ang, scale: 1, face, lite: sx }, worn);
+  if (dressed) drawCos(g, { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: gh.ang, scale: 1, face, lite: sx, rings: worn.rings || '' }, worn);
   c.save();
   c.globalAlpha = alpha;
   c.drawImage(g.canvas, 0, 0, lw, lh, x0, y0, lw / sx, lh / sy);
@@ -4097,7 +4210,7 @@ function drawPlayerBody(c) {
     blink: (NOW % 3700) < 130, tongue: tph < 320 && mouth < 0.1 ? Math.sin(tph / 320 * Math.PI) : 0,
     scale: chomp, rimColor: rimColor || sk.rim, eyewear: !!worn.yeux
   });
-  V.cosG = { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: V.headAng, scale: chomp, face };
+  V.cosG = { sm, x: X(pts[0].x), y: Y(pts[0].y), ang: V.headAng, scale: chomp, face, rings: ringsMine() };
 }
 
 /* ---------- Voiles, lignes de vitesse, éclairs ---------- */
@@ -4121,6 +4234,12 @@ function drawOverlays(c) {
   if (FX.veil > 0.01) { c.fillStyle = rgba(FX.veilColor, FX.veil); c.fillRect(V.ox, V.oy, bw, bh); }
   if (Amb.bolt > 0.01) { c.fillStyle = 'rgba(255,255,255,' + (Amb.bolt * 0.2).toFixed(3) + ')'; c.fillRect(V.ox, V.oy, bw, bh); }
   if (FX.flash > 0.01) { c.fillStyle = rgba(FX.flashColor, Math.min(0.6, FX.flash)); c.fillRect(V.ox, V.oy, bw, bh); }
+  if (G.slowAt && G.state === 'play') {
+    const k = clamp((NOW - G.slowAt) / T.SLOW, 0, 1), cx = V.ox + bw / 2, cy = V.oy + bh / 2;
+    const gr = c.createRadialGradient(cx, cy, Math.min(bw, bh) * 0.32, cx, cy, Math.max(bw, bh) * 0.72);
+    gr.addColorStop(0, 'rgba(42,27,61,0)'); gr.addColorStop(1, 'rgba(42,27,61,' + (0.42 * (1 - k)).toFixed(3) + ')');
+    c.fillStyle = gr; c.fillRect(V.ox, V.oy, bw, bh);
+  }
 }
 
 function drawParts(c, top) {
@@ -4240,83 +4359,111 @@ function drawFuses(c) {
   }
 }
 
-/* ---------- Scène d'accueil : Pépin se promène pendant que le décor change ---------- */
-const Menu = { t: 0, apples: [], nextTheme: 0, bulges: [], ang: 0 };
-function menuPoint(u) {
-  return { x: 8 + 6.3 * Math.sin(u * 0.83 + 0.6 * Math.sin(u * 0.29)), y: 5.1 + 3.3 * Math.sin(u * 1.66 + 0.9) + 1.0 * Math.cos(u * 0.47) };
+/* ---------- Scène d'accueil (1.4.0) : une vraie partie classique, jouée par le jeu ----------
+   Mêmes règles qu'en jeu (cases, pommes, vitesse, rochers, ennemis), sans calcul mental, sans son, sans
+   message et sans rien enregistrer. La manche suivante arrive toutes les 5 s (le décor change avec elle) ;
+   après l'Hiver, ou si le serpent meurt, une nouvelle partie recommence au Matin.
+   La partie vit dans son propre état : on le pose dans G le temps de la faire avancer ou de la dessiner
+   (demoRun), puis l'accueil retrouve le sien. */
+const Demo = { s: null, keep: null, over: 0, restart: false, mark: '' };
+function demoSwap(on) {
+  if (on) { Demo.keep = Object.assign({}, G); Object.assign(G, Demo.s); DEMO_RUN = true; }
+  else { Demo.s = Object.assign({}, G); Object.assign(G, Demo.keep); Demo.keep = null; DEMO_RUN = false; }
 }
-function menuApple(delay) {
-  const p = menuPoint(Menu.t + rnd(1.6, 3.6));
-  return { x: p.x, y: p.y, kind: pick(ORDER), born: NOW + (delay || 0) };
+function demoStart() {
+  const keep = Object.assign({}, G);
+  DEMO_RUN = true;
+  try {
+    newRun('classic');
+    G.state = 'play'; G.acc = 0; G.startedAt = NOW; G.demoT = 0;
+    Demo.s = Object.assign({}, G);
+  } finally { Object.assign(G, keep); DEMO_RUN = false; }
+  Demo.over = 0; Demo.restart = false; Demo.mark = '';
+  FX.parts.length = 0; FX.floats.length = 0; FX.rings.length = 0; FX.decals.length = 0;
+  if (V.theme !== 0) setTheme(0, true, { x: 4, y: Math.floor(ROWS / 2) });
 }
-function menuInit() {
-  Menu.t = rnd(10, 200);
-  Menu.bulges = [];
-  Menu.apples = [menuApple(200), menuApple(500)];
-  Menu.nextTheme = NOW + 7000;
-  FX.parts.length = 0; FX.floats.length = 0; FX.rings.length = 0; FX.ripples.length = 0; FX.decals.length = 0;
-  FX.veilTo = 0; FX.veil = 0;
+function demoRun(fn) {
+  if (!Demo.s || Demo.restart || (Demo.over && NOW - Demo.over > 1100)) demoStart();
+  demoSwap(true);
+  try { fn(); } finally { demoSwap(false); }
 }
-function menuUpdate(dt) {
-  Menu.t += dt / 1000 * 1.15;
-  const h = menuPoint(Menu.t);
-  for (let i = 0; i < Menu.apples.length; i++) {
-    const a = Menu.apples[i];
-    if (NOW < a.born) continue;
-    if (Math.hypot(a.x - h.x, a.y - h.y) < 0.6) {
-      const col = APPLES[a.kind].c;
-      burst(a.x, a.y, 12, { color: [col, col, CREAM], sp: [2, 6], size: [0.06, 0.13], life: [300, 600], g: 9, ink: true });
-      burst(a.x, a.y, 3, { color: '#7A4A22', sp: [3, 6], size: [0.07, 0.09], life: [500, 800], g: 10, type: 'pip' });
-      ring(a.x, a.y, { color: col, r1: 1.6 });
-      ripple(a.x, a.y, 1);
-      Menu.bulges.push({ s: 0, a: 0.34 });
-      Menu.chompAt = NOW;
-      Menu.apples[i] = menuApple(500);
+function demoUpdate(dt) {
+  if (G.state === 'play') {
+    G.mancheIn = 0;
+    G.demoT = (G.demoT || 0) + dt;
+    if (G.demoT >= 5000) {
+      G.demoT = 0;
+      if (G.manche >= THEMES.length) { Demo.restart = true; return; }
+      G.events.push('manche');
+    }
+    demoBot();
+  }
+  update(dt);
+}
+/* Le pilote : le plus court chemin vers la pomme s'il laisse assez de place derrière, sinon la case qui en laisse le plus. */
+function demoBot() {
+  const sn = G.snake, h = sn[0], n = sn.length, mark = h.x + ',' + h.y + ',' + n;
+  if (G.queue.length || Demo.mark === mark) return;
+  Demo.mark = mark;
+  const block = new Set();
+  for (let i = 0; i < n - (G.grow > 0 ? 0 : 1); i++) block.add(KEY(sn[i].x, sn[i].y));
+  if (G.bramble > 0) block.add(KEY(sn[n - 1].x, sn[n - 1].y));
+  for (const r of G.rocks) block.add(KEY(r.x, r.y));
+  for (const b of G.brambles) block.add(KEY(b.x, b.y));
+  for (const a of G.snails) block.add(KEY(a.x, a.y));
+  for (const hu of G.hunters) {
+    if (hu.state === 'leave') continue;
+    for (const c of hu.cells) block.add(KEY(c.x, c.y));
+    const hh = hu.cells[0];
+    for (const o of DIR4) block.add(KEY(hh.x + o.x, hh.y + o.y));
+  }
+  const m = G.miner;
+  if (m) { if (m.x >= 0) block.add(KEY(m.x, m.y)); if (m.target) block.add(KEY(m.target.x, m.target.y)); }
+  const free = (x, y) => inB(x, y) && !block.has(KEY(x, y));
+  const room = (sx, sy) => {
+    const seen = new Set([KEY(sx, sy)]), q = [sx, sy];
+    let k = 0;
+    while (q.length && k < 120) { const y = q.pop(), x = q.pop(); k++; for (const o of DIR4) { const nx = x + o.x, ny = y + o.y, kk = KEY(nx, ny); if (free(nx, ny) && !seen.has(kk)) { seen.add(kk); q.push(nx, ny); } } }
+    return k;
+  };
+  const opts = DIR4.filter(o => !(o.x === -G.dir.x && o.y === -G.dir.y) && free(h.x + o.x, h.y + o.y));
+  if (!opts.length) return;
+  let pick = null;
+  const a = G.apple;
+  if (a) {
+    /* Le plus court chemin (ordre des voisins un peu mélangé, pour ne pas jouer comme un robot) */
+    const order = DIR4.slice().sort(() => Math.random() - 0.5), from = new Map([[KEY(h.x, h.y), null]]), q = [h];
+    let found = false;
+    while (q.length && !found) {
+      const c = q.shift();
+      for (const o of order) {
+        const nx = c.x + o.x, ny = c.y + o.y, k = KEY(nx, ny);
+        if (from.has(k)) continue;
+        if (nx === a.x && ny === a.y) { from.set(k, c); found = true; break; }
+        if (!free(nx, ny)) continue;
+        from.set(k, c); q.push({ x: nx, y: ny });
+      }
+    }
+    if (found) {
+      let c = { x: a.x, y: a.y }, prev = from.get(KEY(c.x, c.y));
+      while (prev && !(prev.x === h.x && prev.y === h.y)) { c = prev; prev = from.get(KEY(c.x, c.y)); }
+      const o = opts.find(d => h.x + d.x === c.x && h.y + d.y === c.y);
+      if (o && room(c.x, c.y) >= n + 2) pick = o;
     }
   }
-  for (const b of Menu.bulges) b.s += dt * 0.016;
-  Menu.bulges = Menu.bulges.filter(b => b.s < 16);
-  if (NOW > Menu.nextTheme && !V.flip) {
-    Menu.nextTheme = NOW + 7500;
-    setTheme(V.theme + 1, true, { x: rnd(2, COLS - 3), y: rnd(2, ROWS - 3) });
+  if (!pick) {
+    let best = -Infinity;
+    for (const o of opts) {
+      const x = h.x + o.x, y = h.y + o.y, sc = room(x, y) * 10 - (a ? Math.abs(x - a.x) + Math.abs(y - a.y) : 0) + Math.random();
+      if (sc > best) { best = sc; pick = o; }
+    }
   }
+  if (pick && (pick.x !== G.dir.x || pick.y !== G.dir.y)) G.queue.push(pick);
 }
-function drawMenuScene(c) {
-  const C = V.C;
-  for (const a of Menu.apples) {
-    if (NOW < a.born) continue;
-    const k = clamp((NOW - a.born) / 380, 0, 1), sc = ease.back(k);
-    if (THEMES[V.theme].dark) halo(c, X(a.x), Y(a.y), APPLES[a.kind].c, C);
-    drawAppleAt(c, X(a.x), Y(a.y) + Math.sin(NOW / 300 + a.x) * 0.035 * C, C * 0.335, a.kind, NOW, { sx: sc, sy: sc, rot: Math.sin(NOW / 520) * 0.06 });
-  }
-  /* Le corps suit la courbe : on remonte le temps jusqu'à avoir 13 cases de long. */
-  const sm = [];
-  let s = 0, prev = null;
-  for (let i = 0; i < 420 && s < 13; i++) {
-    const p = menuPoint(Menu.t - i * 0.02);
-    if (prev) s += Math.hypot(p.x - prev.x, p.y - prev.y);
-    sm.push({ x: p.x, y: p.y, s });
-    prev = p;
-  }
-  sm.L = s;
-  const sk = skinNow(), main = c;
-  if (THEMES[V.theme].dark) halo(c, X(sm[0].x), Y(sm[0].y), sk.glow || sk.body, C * 1.15);
-  const glass = sk.pat === 'diamond' && !REDUCED;
-  if (glass) c = glassCtx(main);
-  if (sk.wings) { const w = sampleAt(sm, 1.05); drawWings(c, X(w.x), Y(w.y), w.ang + Math.PI, 1, 0.6, ICE_WINGS); }
-  drawTube(c, sm, sk, { bulges: Menu.bulges });
-  const ang = Math.atan2(sm[0].y - sm[2].y, sm[0].x - sm[2].x);
-  let near = null, nd = 1e9;
-  for (const a of Menu.apples) { if (NOW < a.born) continue; const d = Math.hypot(a.x - sm[0].x, a.y - sm[0].y); if (d < nd) { nd = d; near = a; } }
-  const since = NOW - (Menu.chompAt || -1e9), tph = NOW % 2600;
-  drawHead(c, X(sm[0].x), Y(sm[0].y), ang, sk, {
-    face: since < 190 ? 'chomp' : 'idle', mouth: near && nd < 2.2 ? clamp(1 - (nd - 0.55) / 1.7, 0, 1) : 0,
-    look: near ? { x: near.x - sm[0].x, y: near.y - sm[0].y } : null, blink: (NOW % 3700) < 130,
-    tongue: tph < 320 && nd > 2.2 ? Math.sin(tph / 320 * Math.PI) : 0,
-    scale: since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1, rimColor: sk.rim, eyewear: !!cosWorn().yeux
-  });
-  if (glass) glassFlush(main, c, 0.86);
-  drawCos(main, { sm, x: X(sm[0].x), y: Y(sm[0].y), ang, scale: since < 260 ? 1 + 0.28 * Math.sin(since / 260 * Math.PI) : 1, face: since < 190 ? 'chomp' : 'idle' });
+function menuInit() {
+  Demo.s = null;
+  FX.parts.length = 0; FX.floats.length = 0; FX.rings.length = 0; FX.ripples.length = 0; FX.decals.length = 0;
+  FX.veilTo = 0; FX.veil = 0;
 }
 
 /* ---------- Particules en continu : flammes du turbo, étincelles, poussière du séisme ---------- */
@@ -4389,8 +4536,7 @@ function render(dt) {
   c.clip();
   drawRipples(c);
   drawDecals(c);
-  if (G.state === 'menu') drawMenuScene(c);
-  else {
+  if (G.state !== 'menu') {
     drawRocks(c, false);
     drawSheds(c);
     drawBrambles(c);
@@ -4447,10 +4593,31 @@ const COS = [
     cur: s => s.clover || 0 },
   { id: 'guirlande', slot: 'corps', lv: 3, name: 'Guirlande lumineuse', ach: 'Sans filet', how: 'Atteindre 3 000 points en classique sans utiliser de trèfle', goal: 3000,
     cur: s => s.cleanBest || 0 },
-  /* 1.3.3 : la chaussette, seule de son emplacement, le succès le plus dur du jeu. */
+  /* 1.3.3 : la chaussette, le succès le plus dur du jeu. 1.4.0 : trois stades, un par Tour du verger réussi
+     (une fois par partie) : chaussette, chaussure, puis une pique en or qui devient le bout de la queue. */
   { id: 'chaussette', slot: 'queue', lv: 4, name: 'Chaussette', ach: 'Tour du verger', how: 'Remplir avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases)', goal: 60,
-    cur: s => s.ring ? 60 : Math.min(59, s.ringBest || 0), unit: v => v + ' cases' }
+    cur: s => s.ring ? 60 : Math.min(59, s.ringBest || 0), unit: v => v + ' cases' },
+  { id: 'chaussure', slot: 'queue', lv: 4, name: 'Chaussure', ach: 'Tour du verger ×2', how: 'Réussir le Tour du verger dans 2 parties différentes', goal: 2,
+    cur: s => s.ring || 0, unit: v => v + (v > 1 ? ' tours' : ' tour') },
+  { id: 'pique', slot: 'queue', lv: 4, name: 'Pique en or', ach: 'Tour du verger ×3', how: 'Réussir le Tour du verger dans 3 parties différentes', goal: 3,
+    cur: s => s.ring || 0, unit: v => v + (v > 1 ? ' tours' : ' tour') }
 ];
+/* 1.4.0 : les anneaux de champion. Un anneau d'or au milieu du corps pour chaque classement « Toujours »
+   dont on est 1er (ex aequo compris). Ils ne se gagnent pas : ils appartiennent au 1er, et s'en vont dès
+   qu'il ne l'est plus. Une pierre par classement, pour savoir lequel est lequel. */
+const RINGS = [
+  { id: 'c', name: 'Anneau du Classique', board: 'Classique', gem: '#E8344A', glint: '#FFC2C8' },
+  { id: 's', name: 'Anneau des SNARNAQUES', board: 'Mort aux SNARNAQUES', gem: '#2A1B3D', glint: '#B78CFF' },
+  { id: 'd', name: 'Anneau du 1v1', board: '1v1', gem: '#2F6BFF', glint: '#BFE0FF' }
+];
+const RINGS_BY = {};
+RINGS.forEach(r => { RINGS_BY[r.id] = r; });
+const ringsClean = v => RINGS.map(r => r.id).filter(k => String(v || '').indexOf(k) >= 0).join('');
+Save.rings = ringsClean(store.get('rings', ''));
+const ringsMine = () => Save.rings;
+/* La petite icône des classements, à côté du nom du 1er. */
+const ringIcon = id => '<svg class="lb-ring" viewBox="0 0 24 24" aria-label="' + esc(RINGS_BY[id].name) + '"><circle cx="12" cy="14" r="7" fill="none" stroke="#2A1B3D" stroke-width="4.6"/>' +
+  '<circle cx="12" cy="14" r="7" fill="none" stroke="#FFD23F" stroke-width="2.4"/><path d="M12 2.6l3.4 3.6L12 9.8 8.6 6.2z" fill="' + RINGS_BY[id].gem + '" stroke="#2A1B3D" stroke-width="1.3" stroke-linejoin="round"/></svg>';
 const COS_BY = {};
 COS.forEach(it => { COS_BY[it.id] = it; });
 const cosProg = it => { let v = 0; try { v = it.cur(Save.st) || 0; } catch (e) { v = 0; } return Math.min(v, it.goal); };
@@ -4482,13 +4649,14 @@ function cosWorn() {
 /* 1.3.3 : ce que je porte, glissé au début de mon trajet de 1v1 pour que mon fantôme le montre
    chez l'adversaire (« fete.soleil..chaussette » : tête, yeux, corps, queue ; vide si rien). */
 function cosCode() {
-  const w = cosWorn();
-  return COS_SLOTS.some(s => w[s.id]) ? COS_SLOTS.map(s => w[s.id] || '').join('.') : '';
+  const w = cosWorn(), r = ringsMine();
+  return COS_SLOTS.some(s => w[s.id]) || r ? COS_SLOTS.map(s => w[s.id] || '').join('.') + (r ? '.' + r : '') : '';
 }
 /* Et chez l'adversaire : seuls des accessoires connus, chacun à sa place. */
 function cosParse(v) {
   const o = { tete: null, yeux: null, corps: null, queue: null }, parts = String(v || '').split('.');
   COS_SLOTS.forEach((s, i) => { const it = COS_BY[parts[i]]; if (it && it.slot === s.id) o[s.id] = it.id; });
+  o.rings = ringsClean(parts[COS_SLOTS.length]);   /* 1.4.0 : ses anneaux de champion */
   return o;
 }
 function cosEquip(id) {
@@ -4873,15 +5041,103 @@ function cosBody(c, id, sm, sock, lite) {
 /* ---------- Bout de la queue : la chaussette (rayée arc-en-ciel, talon et pointe crème, revers côtelé) ---------- */
 function cosTail(c, id, sm, lite) {
   const C = V.C, L = sm.L || 0;
-  if (L < 1.05 || id !== 'chaussette') return;
+  const draw = id === 'chaussette' ? cosSock : id === 'chaussure' ? cosShoe : id === 'pique' ? cosSpike : null;
+  if (L < 1.05 || !draw) return;
   const tip = sampleAt(sm, L), mid = sampleAt(sm, Math.max(0, L - 0.45));
   const ang = Math.atan2(tip.y - mid.y, tip.x - mid.x);
   c.save();
   c.translate(X(tip.x), Y(tip.y));
   c.rotate(ang);
   if (!REDUCED) c.rotate(Math.sin(NOW / 260) * 0.06);
-  if (lite) cosSprPut(c, cosSprite('chaussette', 1.02, lite, cosSock)); else cosSock(c, C);
+  if (lite) cosSprPut(c, cosSprite(id, 1.05, lite, draw)); else draw(c, C);
   c.restore();
+}
+/* 1.4.0 : la chaussure (2 tours) : une basket rouge, semelle et bout crème, lacets, étoile sur le côté. */
+function cosShoe(c, C) {
+  const ink = inkW(C), r = 0.25 * C, x0 = -0.52 * C;
+  const shoe = () => {
+    c.beginPath();
+    c.moveTo(x0, -r);
+    c.lineTo(0.02 * C, -r - 0.02 * C);
+    c.quadraticCurveTo(0.31 * C, -r - 0.02 * C, 0.31 * C, -r + 0.24 * C);
+    c.lineTo(0.31 * C, 0.5 * C);
+    c.quadraticCurveTo(0.31 * C, 0.78 * C, 0.05 * C, 0.78 * C);
+    c.quadraticCurveTo(-0.17 * C, 0.78 * C, -0.18 * C, 0.52 * C);
+    c.lineTo(-0.18 * C, r + 0.04 * C);
+    c.quadraticCurveTo(-0.18 * C, r, -0.28 * C, r);
+    c.lineTo(x0, r);
+    c.closePath();
+  };
+  sticker(c, shoe, '#E8344A', ink, rimW(C) * 0.8);
+  c.save(); shoe(); c.clip();
+  /* La semelle (côté sol), son liseré, et le bout renforcé */
+  c.fillStyle = '#FFF4D6'; c.fillRect(0.17 * C, -r - 0.1 * C, 0.2 * C, 1.25 * C);
+  c.fillStyle = '#B3122A'; c.fillRect(0.13 * C, -r - 0.1 * C, 0.045 * C, 1.25 * C);
+  c.fillStyle = '#FFF4D6'; c.beginPath(); c.arc(0.05 * C, 0.68 * C, 0.16 * C, 0, TAU); c.fill();
+  c.restore();
+  c.strokeStyle = INK; c.lineWidth = ink * 0.85; shoe(); c.stroke();
+  /* L'étoile sur le côté */
+  c.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = (k % 2 ? 0.045 : 0.1) * C; c.lineTo(-0.2 * C + Math.cos(a) * rr2, -0.02 * C + Math.sin(a) * rr2); }
+  c.closePath(); c.fillStyle = '#FFD23F'; c.fill(); c.strokeStyle = INK; c.lineWidth = Math.max(0.9, ink * 0.55); c.stroke();
+  /* Les lacets, le long du devant */
+  c.strokeStyle = '#FFF4D6'; c.lineWidth = Math.max(1, 0.05 * C); c.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { const x = -0.44 * C + k * 0.1 * C; c.beginPath(); c.moveTo(x, r - 0.13 * C); c.lineTo(x + 0.05 * C, r - 0.02 * C); c.stroke(); }
+  /* Le col rembourré, où entre la queue */
+  const collar = () => rr(c, x0 - 0.06 * C, -r - 0.04 * C, 0.17 * C, 2 * r + 0.08 * C, 0.07 * C);
+  sticker(c, collar, '#FFF4D6', ink, 0);
+}
+/* 1.4.0 : la pique en or (3 tours) : un fuseau d'or à facettes qui prolonge la queue, tenu par une bague sertie d'un rubis. */
+function cosSpike(c, C) {
+  const ink = inkW(C), tip = 0.8 * C, bw = 0.17 * C, x0 = -0.1 * C;
+  const spike = () => { c.beginPath(); c.moveTo(x0, -bw); c.lineTo(tip, 0); c.lineTo(x0, bw); c.quadraticCurveTo(x0 - 0.07 * C, 0, x0, -bw); c.closePath(); };
+  const gk = 'spike' + C;
+  if (!COS_GR[gk]) { const gr = c.createLinearGradient(x0, 0, tip, 0); gr.addColorStop(0, COS_GOLD[2]); gr.addColorStop(0.35, COS_GOLD[1]); gr.addColorStop(1, COS_GOLD[0]); COS_GR[gk] = gr; }
+  sticker(c, spike, COS_GR[gk], ink, rimW(C) * 0.8);
+  /* Les facettes : le haut plus clair, une arête au milieu */
+  c.save(); spike(); c.clip();
+  c.fillStyle = 'rgba(255,255,255,.42)'; c.beginPath(); c.moveTo(x0 - 0.1 * C, -bw - 0.02 * C); c.lineTo(tip, 0); c.lineTo(x0 - 0.1 * C, 0); c.closePath(); c.fill();
+  c.restore();
+  c.strokeStyle = COS_GOLD[2]; c.lineWidth = Math.max(1, 0.03 * C); c.beginPath(); c.moveTo(x0, 0); c.lineTo(tip - 0.06 * C, 0); c.stroke();
+  c.strokeStyle = INK; c.lineWidth = ink * 0.85; spike(); c.stroke();
+  /* La bague */
+  const band = () => rr(c, -0.25 * C, -0.215 * C, 0.16 * C, 0.43 * C, 0.06 * C);
+  sticker(c, band, COS_GOLD[1], ink, 0);
+  c.strokeStyle = COS_GOLD[2]; c.lineWidth = Math.max(1, 0.025 * C); c.beginPath(); c.moveTo(-0.21 * C, -0.17 * C); c.lineTo(-0.21 * C, 0.17 * C); c.stroke();
+  c.beginPath(); c.arc(-0.17 * C, 0, 0.065 * C, 0, TAU); c.fillStyle = '#E8344A'; c.fill();
+  c.strokeStyle = INK; c.lineWidth = Math.max(0.9, ink * 0.6); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(-0.19 * C, -0.022 * C, 0.022 * C, 0, TAU); c.fill();
+  /* L'éclat au bout */
+  c.fillStyle = '#FFFFFF';
+  c.beginPath(); c.moveTo(tip - 0.02 * C, -0.1 * C); c.lineTo(tip + 0.01 * C, -0.01 * C); c.lineTo(tip + 0.1 * C, 0); c.lineTo(tip + 0.01 * C, 0.01 * C);
+  c.lineTo(tip - 0.02 * C, 0.1 * C); c.lineTo(tip - 0.05 * C, 0.01 * C); c.lineTo(tip - 0.14 * C, 0); c.lineTo(tip - 0.05 * C, -0.01 * C); c.closePath(); c.fill();
+}
+/* 1.4.0 : un anneau de champion, en travers du corps (repère : x le long du corps, y en travers). */
+function cosRing(c, C, id) {
+  const R = RINGS_BY[id] || RINGS[0], ink = inkW(C), h = 0.39 * C, w = 0.105 * C;
+  const band = () => rr(c, -w, -h, 2 * w, 2 * h, w * 0.95);
+  const gk = 'ring' + C;
+  if (!COS_GR[gk]) { const gr = c.createLinearGradient(0, -h, 0, h); gr.addColorStop(0, COS_GOLD[2]); gr.addColorStop(0.3, COS_GOLD[1]); gr.addColorStop(0.5, COS_GOLD[0]); gr.addColorStop(0.7, COS_GOLD[1]); gr.addColorStop(1, COS_GOLD[2]); COS_GR[gk] = gr; }
+  sticker(c, band, COS_GR[gk], ink, rimW(C) * 0.6);
+  c.strokeStyle = COS_GOLD[2]; c.lineWidth = Math.max(0.9, 0.022 * C);
+  c.beginPath(); c.moveTo(-w * 0.45, -h * 0.82); c.lineTo(-w * 0.45, h * 0.82); c.moveTo(w * 0.45, -h * 0.82); c.lineTo(w * 0.45, h * 0.82); c.stroke();
+  /* La pierre, en losange, au sommet de l'anneau */
+  const g = 0.1 * C;
+  c.beginPath(); c.moveTo(0, -g * 1.15); c.lineTo(g * 0.85, 0); c.lineTo(0, g * 1.15); c.lineTo(-g * 0.85, 0); c.closePath();
+  c.fillStyle = R.gem; c.fill(); c.strokeStyle = INK; c.lineWidth = Math.max(0.9, ink * 0.65); c.stroke();
+  c.fillStyle = R.glint; c.beginPath(); c.moveTo(-g * 0.05, -g * 0.8); c.lineTo(g * 0.42, -g * 0.05); c.lineTo(-g * 0.05, -g * 0.1); c.closePath(); c.fill();
+}
+/* Les anneaux au milieu du corps, côte à côte quand il y en a plusieurs. */
+function cosRings(c, sm, rings, lite) {
+  const L = sm.L || 0, n = rings.length;
+  if (!n || L < 1.3) return;
+  const gap = 0.44, mid = L / 2;
+  for (let i = 0; i < n; i++) {
+    const p = sampleAt(sm, clamp(mid + (i - (n - 1) / 2) * gap, 0.7, Math.max(0.7, L - 0.45)));
+    c.save(); c.translate(X(p.x), Y(p.y)); c.rotate(p.ang);
+    if (lite) cosSprPut(c, cosSprite('anneau:' + rings[i], 0.6, lite, (cc, CC) => cosRing(cc, CC, rings[i]))); else cosRing(c, V.C, rings[i]);
+    c.restore();
+  }
 }
 function cosSock(c, C) {
   const ink = inkW(C), r = 0.22 * C, x0 = -0.82 * C;
@@ -4922,11 +5178,13 @@ function cosSock(c, C) {
    g.lite (le fantôme de l'adversaire) : la définition de son calque ; chaque pièce y est posée en image. */
 function drawCos(c, g, worn) {
   worn = worn || cosWorn();
-  if (!worn.tete && !worn.yeux && !worn.corps && !worn.queue) return;
+  const rings = g.rings || '';
+  if (!worn.tete && !worn.yeux && !worn.corps && !worn.queue && !rings) return;
   const C = V.C, dead = g.face === 'dead', lite = g.lite || 0;
   c.save();
   if (worn.corps && g.sm) cosBody(c, worn.corps, g.sm, !!worn.queue, lite);
   if (worn.queue && g.sm) cosTail(c, worn.queue, g.sm, lite);
+  if (rings && g.sm) cosRings(c, g.sm, rings, lite);
   if (worn.yeux || worn.tete) {
     c.translate(g.x, g.y);
     c.rotate(g.ang);
@@ -4948,13 +5206,13 @@ function drawCos(c, g, worn) {
 /* ---------- Aperçu (profil, fin de partie) : un petit serpent qui porte l'accessoire ---------- */
 function cosPreview(cv, id, o) {
   o = o || {};
-  const it = COS_BY[id], dpr = Math.min(2, window.devicePixelRatio || 1);
+  const it = COS_BY[id], dpr = Math.min(2, window.devicePixelRatio || 1), ringOnly = !it && !!o.rings;
   const w = o.w || 64, h = o.h || 64;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   cv.style.width = w + 'px'; cv.style.height = h + 'px';
   const c = cv.getContext('2d');
   const keep = { C: V.C, ox: V.ox, oy: V.oy };
-  const tail = it && it.slot === 'queue', body = it && (it.slot === 'corps' || tail), C = Math.round(Math.min(cv.height * (body ? 0.27 : 0.46), cv.width * (body ? 0.24 : 0.36)) * (tail ? 1.25 : 1));
+  const tail = it && it.slot === 'queue', body = ringOnly || (it && (it.slot === 'corps' || tail)), C = Math.round(Math.min(cv.height * (body ? 0.27 : 0.46), cv.width * (body ? 0.24 : 0.36)) * (tail ? 1.25 : 1));
   try {
     V.C = C; V.ox = 0; V.oy = 0;
     /* La tête à droite, le corps qui ondule vers la gauche. */
@@ -4966,7 +5224,7 @@ function cosPreview(cv, id, o) {
     drawTube(c, sm, sk, {});
     const ang = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
     drawHead(c, X(hx), Y(hy), ang, sk, { face: 'idle', mouth: 0, look: { x: 1, y: 0.15 }, blink: false, tongue: 0, eyewear: !!(it && it.slot === 'yeux'), rimColor: sk.rim });
-    if (it) drawCos(c, { sm, x: X(hx), y: Y(hy), ang, scale: 1, face: 'idle' }, { tete: it.slot === 'tete' ? id : null, yeux: it.slot === 'yeux' ? id : null, corps: it.slot === 'corps' ? id : null, queue: tail ? id : null });
+    if (it || ringOnly) drawCos(c, { sm, x: X(hx), y: Y(hy), ang, scale: 1, face: 'idle', rings: o.rings || '' }, { tete: it && it.slot === 'tete' ? id : null, yeux: it && it.slot === 'yeux' ? id : null, corps: it && it.slot === 'corps' ? id : null, queue: tail ? id : null });
   } finally { V.C = keep.C; V.ox = keep.ox; V.oy = keep.oy; }
 }
 
@@ -4989,9 +5247,20 @@ function renderCos() {
         '<span class="cos-st">' + (ok ? (on ? 'Porté' : 'Porter') : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>') + '</span></button>');
     }
   }
+  /* 1.4.0 : les anneaux de champion (on ne les choisit pas : ils sont au 1er de chaque classement « Toujours »). */
+  const mine = ringsMine();
+  parts.push('<h4 class="cos-slot">Anneaux de champion</h4><p class="cos-note">Un anneau d’or au milieu du corps pour chaque classement « Toujours » dont tu es 1er (ex aequo compris). Il part dès que quelqu’un te dépasse.</p>');
+  for (const r of RINGS) {
+    const on = mine.indexOf(r.id) >= 0;
+    parts.push('<div class="cos-card ring' + (on ? ' on' : ' locked') + '" aria-label="' + esc(r.name + (on ? ', à toi' : ', au 1er du classement ' + r.board)) + '">' +
+      '<canvas class="cos-cv" data-ring="' + r.id + '"></canvas>' +
+      '<span class="cos-txt"><b>' + esc(r.name) + ' <i class="cos-lv lv5">♛ champion</i></b>' +
+      '<small>Au 1er du classement «\u00a0Toujours\u00a0» ' + esc(r.board) + '.</small></span>' +
+      '<span class="cos-st">' + (on ? 'À toi' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>') + '</span></div>');
+  }
   box.innerHTML = parts.join('');
-  box.querySelectorAll('canvas.cos-cv').forEach(cv => cosPreview(cv, cv.dataset.id, { w: 58, h: 58 }));
-  box.querySelectorAll('.cos-card').forEach(b => b.addEventListener('click', () => {
+  box.querySelectorAll('canvas.cos-cv').forEach(cv => cv.dataset.ring ? cosPreview(cv, null, { w: 58, h: 58, rings: cv.dataset.ring }) : cosPreview(cv, cv.dataset.id, { w: 58, h: 58 }));
+  box.querySelectorAll('button.cos-card').forEach(b => b.addEventListener('click', () => {
     const it = COS_BY[b.dataset.id];
     if (!cosOk(it)) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); Sfx.play('bump'); return; }
     cosEquip(it.id);
@@ -5033,6 +5302,7 @@ function cosAnnounce(box, fresh) {
    ===================================================================== */
 const toastBox = $('toasts');
 function toast(html, o) {
+  if (DEMO_RUN) return;
   o = o || {};
   const wide = document.body.classList.contains('wide');
   const el = document.createElement('div');
@@ -5054,6 +5324,7 @@ function toast(html, o) {
    Il se place dans la moitié opposée à la tête et s'efface quand la tête passe dessous. */
 const Rib = { q: [], cur: null, timer: 0 };
 function showBanner(word, sub, cls, ms, colors) {
+  if (DEMO_RUN) return;
   Rib.q.push({ word, sub, cls, ms: ms || 1700, colors });
   if (Rib.q.length > 3) Rib.q.splice(0, Rib.q.length - 3);
   if (!Rib.cur) ribNext();
@@ -5100,7 +5371,7 @@ function toastApple(kind) {
   toast('<b>' + esc(A.name) + '</b><small>' + esc(A.desc) + '</small>', { icon: appleIcon(kind, 34), ms: 4200 });
 }
 function once(key) {
-  if (Save.seen[key]) return false;
+  if (DEMO_RUN || Save.seen[key]) return false;
   Save.seen[key] = 1;
   store.set('seen', Save.seen);
   return true;
@@ -5112,7 +5383,7 @@ function fxStart() {
   ring(G.snake[0].x, G.snake[0].y, { color: CREAM, r1: 1.5, max: 360 });
   if (G.mode === 'sn') {
     showBanner('Mort aux SNARNAQUES !', 'piège-le contre un mur ou ton corps', 'hunt', 2000);
-    if (once('snmode')) toast('<b>Mort aux SNARNAQUES</b><small>Coupe-lui la route avec ton corps, ou coince-le contre un mur. Les premiers se font avoir facilement ; chaque prise les rend plus malins, rapporte plus et accélère tout de 2 %.</small>', { cls: 'dark', ms: 5200 });
+    if (once('snmode14')) toast('<b>Mort aux SNARNAQUES</b><small>Il ne mesure que quelques cases d’espace devant lui (un peu plus à chaque prise) : enferme-le dans un piège plus grand que sa vue. Ses yeux montrent où il va ; coincé, il panique et ralentit. Aura rouge : il fonce sans regarder, coupe-lui la route juste devant le nez et il s’écrase. Chaque prise te donne une case de plus (jusqu’à 20).</small>', { cls: 'dark', ms: 9000 });
   } else if (G.mode === 'duel') {
     Sfx.play('go');
     showBanner('GO !', 'le plus de points gagne', 'duelrib', 1300);
@@ -5508,6 +5779,7 @@ function uiHud(dt) {
   if (G.clover !== h.clover) { h.clover = G.clover; $('clover').classList.toggle('off', !G.clover); }
 }
 function uiScoreChanged() {
+  if (DEMO_RUN) return;
   uiBump('score');
   const pb = G.mode === 'duel' ? 0 : bestOf(G.mode);
   if (!G.pbDone && pb > 0 && G.score > pb) { G.pbDone = true; fxRecord(); }
@@ -5586,19 +5858,26 @@ function topScreen() { return ['settings', 'stats', 'codex', 'lb', 'duel', 'info
 
 /* ---------- Infos : les notes de la dernière mise à jour (à réécrire à chaque version) ---------- */
 const PATCH = {
-  v: VERSION, date: '3 décembre 2026',
-  sum: 'Une chaussette au bout de la queue, des fantômes habillés en 1v1, et des flèches bien plus pratiques sur téléphone.',
+  v: VERSION, date: '8 décembre 2026',
+  sum: 'Anneaux de champion, une queue en trois stades, une vraie partie à l’accueil, des SNARNAQUES qu’on bat en les comprenant, et un jeu plus confortable.',
   parts: [
     ['Cosmétiques', [
-      'Nouvel emplacement « Bout de la queue » et sa chaussette arc-en-ciel : remplis avec ton corps, en même temps, toutes les cases du bord du plateau (il faut un serpent d’au moins 60 cases).',
-      'La guirlande lumineuse se gagne en atteignant 3 000 points en classique sans utiliser de trèfle.',
-      'En 1v1, le fantôme de ton adversaire porte ses cosmétiques (et le tien porte les tiens chez lui), sans rien perdre en fluidité.']],
-    ['1v1', [
-      'Impossible de gagner avec moins de points : quand un joueur meurt, l’autre gagne tout de suite s’il a déjà plus de points, sinon il doit le dépasser avant de mourir.',
-      'Le score est figé dès la mort et ne peut plus baisser. Si la base n’est pas à jour, le 1v1 se met en pause au lieu de mal arbitrer.']],
-    ['Commandes', [
-      'Une grande croix sous le plateau, quatre touches de même taille. Toute la croix réagit : un appui entre deux flèches va à la plus proche.',
-      'L’indication « Glisse dans une direction pour partir » est de nouveau posée sur le plateau.']]
+      'Anneaux de champion : un anneau d’or au milieu du corps pour chaque classement « Toujours » dont tu es 1er (Classique, Mort aux SNARNAQUES, 1v1 ; ex aequo compris). Il part dès que quelqu’un te dépasse.',
+      'Bout de la queue : la chaussure (2 Tours du verger) et la pique en or (3 Tours du verger), en plus de la chaussette. Un Tour du verger compte une fois par partie.']],
+    ['Accueil', [
+      'Une vraie partie classique se joue derrière le menu, avec une nouvelle manche (et un nouveau décor) toutes les 5 secondes.',
+      'Plus de langue sur le Q du titre.']],
+    ['En jeu', [
+      'La pomme qui fera venir Brunchito porte une petite pioche ; celle de Lingo, sa petite tête.',
+      'Ronces : 8 secondes au lieu de 10, et chaque ronce reste 8 secondes.',
+      'Deux virages d’avance au plus : une touche tapée trop tôt ne part plus en retard.',
+      'Sur téléphone, un même glissé peut enchaîner les virages : un crochet fait demi-tour.',
+      'Après une pause, la pomme de Newton ou une boucle, le jeu repart au ralenti pendant une demi-seconde.',
+      'Pomme Blanche-Neige : une grande onde blanche traverse le plateau.']],
+    ['Mort aux SNARNAQUES', [
+      'Plus aucune mort au hasard : chaque SNARNAQUE ne mesure que quelques cases d’espace devant lui (sa vue grandit de 4 à 18 cases au fil des prises). Un piège plus grand que sa vue marche toujours.',
+      'Il n’est jamais plus rapide que toi. Ses yeux montrent où il va ; coincé, il panique et ralentit. En rage (aura rouge), une route coupée juste devant lui le fait s’écraser.',
+      'Chaque prise te rallonge d’une case, jusqu’à 20.']]
   ]
 };
 function renderInfo() {
@@ -5645,6 +5924,7 @@ function resumeGame() {
   if (G.state !== 'paused') return;
   ['pause', 'lb', 'codex', 'settings', 'stats'].forEach(id => { $(id).hidden = true; });
   setState(G.resume || 'play');
+  if (G.state === 'play') slowStart();
   Sfx.play('click');
 }
 function toggleSound() {
@@ -5664,6 +5944,7 @@ function syncSound() {
 
 /* ---------- Fin de partie ---------- */
 function finishRun() {
+  if (DEMO_RUN) { Demo.over = Demo.over || NOW; return; }   /* la démonstration recommence */
   if (G.mode === 'duel') { liveDeath(); return; }
   const sn = G.mode === 'sn';
   const res = { mode: G.mode, day: G.day, score: G.score, apples: sn ? G.kills : G.apples, combo: sn ? 1 : G.bestMult, manche: sn ? G.wave : G.manche, loop: G.loop, cause: G.cause || 'mur', skin: skinNow().id };
@@ -5804,7 +6085,7 @@ function statusText(el, dot) {
 function renderMenu() {
   const rows = LB.rows('all').slice(0, 3), best = Save.best.classic || 0;
   $('podiumList').innerHTML = rows.length
-    ? rows.map((r, i) => '<li class="' + (r.me ? 'me' : '') + '"><b>' + (i + 1) + '.</b><span>' + esc(r.pseudo) + '</span><em>' + fmt(r.score) + '</em></li>').join('')
+    ? rows.map((r, i) => '<li class="' + (r.me ? 'me' : '') + '"><b>' + (i + 1) + '.</b><span>' + esc(r.pseudo) + (LB.kind !== 'local' && r.score > 0 && r.score === rows[0].score ? ringIcon('c') : '') + '</span><em>' + fmt(r.score) + '</em></li>').join('')
     : '<li class="none" style="display:block">Personne au classement pour l’instant. Sois le premier !</li>';
   const st = $('podiumStatus');
   st.textContent = statusText(st, false);
@@ -5815,10 +6096,10 @@ function renderMenu() {
 }
 
 /* ---------- Classement ---------- */
-function lbRow(r, n, mode) {
+function lbRow(r, n, mode, ring) {
   const info = mode === 'sn' ? plural(r.apples, 'SNARNAQUE') + ' · vague ' + r.manche : plural(r.apples, 'pomme') + ' · manche ' + r.manche + ' · ' + rankOf(r.score);
   return '<li class="' + (n <= 3 ? 'r' + n : '') + (r.me ? ' me' : '') + '"><span class="lb-rank">' + n + '</span>' +
-    '<span class="lb-who"><i style="background:' + (SKINS[r.skin] || SKINS[0]).body + '"></i>' + esc(r.pseudo) +
+    '<span class="lb-who"><i style="background:' + (SKINS[r.skin] || SKINS[0]).body + '"></i>' + esc(r.pseudo) + (ring ? ringIcon(ring) : '') +
     '<small>' + info + '</small></span>' +
     '<span class="lb-pts">' + fmt(r.score) + '</span></li>';
 }
@@ -5841,9 +6122,11 @@ function lbRender() {
   } else {
     em.hidden = true;
     const max = 100, mi = rows.findIndex(r => r.me);
+    /* 1.4.0 : l'anneau du champion, au 1er du tableau « Toujours » (ex aequo compris). */
+    const top = per === 'all' && LB.kind !== 'local' && rows[0].score > 0 ? rows[0].score : -1, ring = mode === 'sn' ? 's' : 'c';
     let html = '';
-    rows.slice(0, max).forEach((r, i) => { html += lbRow(r, i + 1, mode); });
-    if (mi >= max) html += '<li class="lb-sep">…</li>' + lbRow(rows[mi], mi + 1, mode);
+    rows.slice(0, max).forEach((r, i) => { html += lbRow(r, i + 1, mode, r.score === top ? ring : ''); });
+    if (mi >= max) html += '<li class="lb-sep">…</li>' + lbRow(rows[mi], mi + 1, mode, '');
     ol.innerHTML = html;
   }
   const st = $('lbStatus'), t = statusText(st, true);
@@ -6125,7 +6408,7 @@ function tierBadge(t, size, cls) {
 async function duelRefreshMe() {
   if (!LB.duel.ok || !Save.pseudo || DU.loadingMe) return;
   DU.loadingMe = true;
-  try { DU.me = await LB.duel.me(); DU.err = null; } catch (e) { DU.err = e; }
+  try { DU.me = await LB.duel.me(); DU.err = null; if (DU.me && DU.me.me) LB.setPid(DU.me.me.pid); } catch (e) { DU.err = e; }
   DU.at = Date.now();
   DU.loadingMe = false;
   duelMenuInfo();
@@ -6337,7 +6620,7 @@ async function duelSearch() {
   if (!Save.pseudo) { openDuel(); return; }
   /* Jamais de match arbitré par une base aux anciennes règles. */
   if (!duelRulesOk(DU.me)) {
-    try { DU.me = await LB.duel.me(); DU.err = null; } catch (e) { DU.err = e; }
+    try { DU.me = await LB.duel.me(); DU.err = null; if (DU.me && DU.me.me) LB.setPid(DU.me.me.pid); } catch (e) { DU.err = e; }
     if (!duelRulesOk(DU.me)) { duelBackToScreen(); return; }
   }
   liveStop();
@@ -6685,8 +6968,9 @@ function duelLbRender() {
   else if (!rows.length) { ol.innerHTML = ''; em.hidden = false; em.textContent = DU.ladder ? 'Personne n’a encore joué de duel. La première place est à prendre !' : DU.ladderErr ? 'Classement injoignable pour l’instant.' : 'Chargement du classement…'; }
   else {
     em.hidden = true;
+    const t0 = rows[0];
     ol.innerHTML = rows.map((r, i) => '<li class="' + (i < 3 ? 'r' + (i + 1) : '') + (r.pid === mine ? ' me' : '') + '"><span class="lb-rank">' + (i + 1) + '</span>' +
-      '<span class="lb-who du-who">' + tierBadge(r.tier, 24) + '<span>' + esc(r.pseudo) + '<small>' + esc(tierOf(r.tier).name) + ' · ' + r.wins + ' V · ' + r.losses + ' D' + (r.streak >= 3 ? ' · série de ' + r.streak : '') + '</small></span></span>' +
+      '<span class="lb-who du-who">' + tierBadge(r.tier, 24) + '<span>' + esc(r.pseudo) + (r.tier === t0.tier && r.lp === t0.lp ? ringIcon('d') : '') + '<small>' + esc(tierOf(r.tier).name) + ' · ' + r.wins + ' V · ' + r.losses + ' D' + (r.streak >= 3 ? ' · série de ' + r.streak : '') + '</small></span></span>' +
       '<span class="lb-pts">' + fmt(r.lp) + '<small> PL</small></span></li>').join('');
   }
   const st = $('lbStatus');
@@ -7056,6 +7340,12 @@ const LB = (() => {
     leave: () => rpc('duel_queue_leave', { p_secret: secret }),
     tick: (id, o) => rpc('duel_tick', { p_secret: secret, p_match: id, p_ms: o.ms, p_score: o.score, p_dead: o.dead, p_from: o.from, p_chunk: o.chunk, p_have: o.have }),
     ack: () => rpc('duel_ack', { p_secret: secret }),
+    /* 1.4.0 : juste le haut du classement 1v1, pour savoir à qui va l'anneau (ex aequo : même division, mêmes PL). */
+    async top() {
+      const r = await fetch(url + '/rest/v1/duel_players?select=pid,pseudo,tier,lp&played_at=not.is.null&order=tier.desc,lp.desc,wins.desc&limit=6', { headers: headers(), cache: 'no-store' });
+      if (!r.ok) throw httpError(r.status);
+      return r.json();
+    },
     async ladder() {
       const r = await fetch(url + '/rest/v1/duel_players?select=pid,pseudo,skin,tier,lp,wins,losses,draws,streak&played_at=not.is.null&order=tier.desc,lp.desc,wins.desc&limit=100', { headers: headers(), cache: 'no-store' });
       if (!r.ok) throw httpError(r.status);
@@ -7066,12 +7356,59 @@ const LB = (() => {
   return {
     kind, secretKey, init, refresh, submit, renamed, duel,
     rows: tab => S.rows[tab] || [],
+    age: tab => Date.now() - (S.at[tab] || 0),
+    pid: () => pid,
+    /* Le 1v1 connaît mon identifiant public même si je n'ai jamais envoyé de score classique (c'est le même). */
+    setPid: p => { if (!pid && typeof p === 'string' && /^[0-9a-f]{32}$/i.test(p)) { pid = p; store.set('pid', p); renorm(); emit(); } },
     loaded: tab => !!S.loaded[tab],
     error: () => S.error,
     code: () => S.code,
     on: fn => S.subs.push(fn)
   };
 })();
+
+/* ---------- 1.4.0 : les anneaux de champion ----------
+   1er du classement « Toujours » Classique, Mort aux SNARNAQUES ou 1v1, ex aequo compris. Le jeu regarde
+   le haut de chaque classement (au plus toutes les 5 minutes hors partie) et garde le dernier état connu. */
+const RingsSrc = { duel: null, duelAt: 0, busy: false };
+function ringsCheck() {
+  if (LB.kind === 'local') return;
+  let v = Save.rings;
+  const set = (id, on) => { if (on === null) return; v = on ? (v.indexOf(id) >= 0 ? v : v + id) : v.split(id).join(''); };
+  const top = tab => { const r = LB.rows(tab); if (!r.length) return LB.loaded(tab) ? false : null; const b = r[0].score; return b > 0 && r.some(x => x.me && x.score === b); };
+  set('c', top('all'));
+  set('s', top('sn_all'));
+  if (RingsSrc.duel) {
+    const d = RingsSrc.duel, me = LB.pid(), ps = (Save.pseudo || '').toLowerCase();
+    set('d', !!d.length && d.some(x => x.tier === d[0].tier && x.lp === d[0].lp && (me ? x.pid === me : !!ps && String(x.pseudo || '').toLowerCase() === ps)));
+  }
+  v = ringsClean(v);
+  if (v !== Save.rings) {
+    Save.rings = v;
+    store.set('rings', v);
+    const box = $('cos');
+    if (box && box.offsetParent) renderCos();
+  }
+}
+async function ringsTick(force) {
+  if (LB.kind === 'local' || document.hidden) return;
+  const inGame = G.state !== 'menu' && G.state !== 'over';
+  if (inGame && !force) return;
+  if (LB.age('sn_all') > 300000) LB.refresh('sn_all');
+  if (LB.age('all') > 300000) LB.refresh('all');
+  if (LB.duel.ok && !RingsSrc.busy && (force || Date.now() - RingsSrc.duelAt > 300000)) {
+    RingsSrc.busy = true;
+    try { RingsSrc.duel = await LB.duel.top(); RingsSrc.duelAt = Date.now(); } catch (e) { RingsSrc.duelAt = Date.now() - 240000; }
+    RingsSrc.busy = false;
+    ringsCheck();
+  }
+}
+function ringsInit() {
+  if (LB.kind === 'local') return;
+  LB.on(ringsCheck);
+  setTimeout(() => ringsTick(true), 2500);
+  setInterval(() => ringsTick(false), 30000);
+}
 
 
 /* =====================================================================
@@ -7191,26 +7528,43 @@ function onKey(e) {
    Tout l'écran répond pendant la partie, sauf les flèches et les boutons.
    Un geste = un seul virage, et seulement haut, bas, gauche ou droite. */
 const SWIPE_MIN = 10;
+/* 1.4.0 : un même glissé peut enchaîner les virages (crochet : à droite, un peu en bas, puis à gauche).
+   Après un virage, le point de départ suit le doigt tant qu'il continue dans cette direction (ou en courbe
+   douce) ; un nouveau virage part quand le doigt s'en écarte nettement en travers (HOOK_MIN pixels, et
+   1,5 fois plus en travers que dans l'axe). Une courbe douce ne donne jamais de virage en trop. */
+const HOOK_MIN = 18;
 const swipeable = () => G.state === 'ready' || G.state === 'play' || G.state === 'banner' || G.state === 'loop';
 let swipe = null;
 function swipeStart(x, y, target) {
   swipe = null;
   if (!swipeable()) return false;
   if (target && target.closest && target.closest('#pad, button, input, a, .screen, #quiz')) return false;
-  swipe = { x, y, done: false };
+  swipe = { x, y, last: null };
   return true;
 }
 function swipeMove(x, y) {
-  if (!swipe || swipe.done) return;
+  if (!swipe) return;
   const dx = x - swipe.x, dy = y - swipe.y, ax = Math.abs(dx), ay = Math.abs(dy);
+  if (swipe.last) {
+    /* Les virages suivants du même glissé */
+    const l = swipe.last, along = dx * l.x + dy * l.y, across = Math.abs(dx * l.y - dy * l.x);
+    if (along >= across) { swipe.x = x; swipe.y = y; return; }
+    if (across < HOOK_MIN || across < Math.abs(along) * 1.5) return;
+    const name = l.x ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
+    turn(name);
+    swipe.last = DIRS[name]; swipe.x = x; swipe.y = y;
+    return;
+  }
+  /* Le premier virage : exactement comme avant */
   if (Math.max(ax, ay) < SWIPE_MIN) return;
   if (Math.max(ax, ay) < Math.min(ax, ay) * 1.5) return;
   const name = ax > ay ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   const d = DIRS[name], cur = G.queue.length ? G.queue[G.queue.length - 1] : G.dir;
   const along = (d.x === cur.x && d.y === cur.y) || (d.x === -cur.x && d.y === -cur.y);
-  if (G.state !== 'ready' && along) return;
+  /* Dans l'axe du serpent : pas de virage, mais le doigt reste suivi pour un crochet. */
+  if (G.state !== 'ready' && along) { swipe.last = d; swipe.x = x; swipe.y = y; return; }
   turn(name);
-  swipe.done = true;
+  swipe.last = d; swipe.x = x; swipe.y = y;
 }
 function bindInput() {
   window.addEventListener('keydown', onKey);
@@ -7294,16 +7648,18 @@ function frame(now) {
   else { adaptQuality(dt); dt = Math.min(dt, 50); }
   dt *= DEBUG_SPEED;
   V.dt = dt;
-  const st = G.state, paused = st === 'paused';
-  if (st === 'menu') menuUpdate(dt);
+  const st = G.state, paused = st === 'paused', menu = st === 'menu';
+  /* 1.4.0 : à l'accueil, la partie de démonstration avance (et se dessine) dans son propre état. */
+  if (menu) demoRun(() => { demoUpdate(dt); sceneEmit(dt); sceneUpdate(dt); });
   else if (!paused) { update(dt); sceneEmit(dt); }
   if (!paused) {
-    sceneUpdate(dt);
+    if (!menu) sceneUpdate(dt);
     /* Un court ralenti souligne le choc fatal. */
     fxUpdate(G.state === 'dying' && G.dead && G.dead.t < 260 ? dt * 0.35 : dt);
   }
   computeEffects();
-  render(paused ? 0 : dt);
+  if (menu) demoRun(() => render(dt));
+  else render(paused ? 0 : dt);
   if (G.state !== 'menu') uiHud(dt);
   Perf.work += performance.now() - t0;
   requestAnimationFrame(frame);
@@ -7326,6 +7682,7 @@ function boot() {
   syncSound();
   LB.init();
   duelInit();
+  ringsInit();
   renderMenu();
   /* Les lettrages dessinés sur le plateau (÷2, ×2, ?) sont refaits quand la police d'affichage est arrivée. */
   if (document.fonts && document.fonts.load) {
@@ -7342,7 +7699,7 @@ function boot() {
       surroundWithSnails, occSet, setTheme, startEvent, die, fatal, hitAt, interval, finishRun, addScore, uiScoreChanged,
       snSpawn, startLoop, safeSpot, spawnApple, Rib, PTS, THEMES, themeIdx,
       DU, TIERS, duelSearch, duelCancel, duelRefreshMe, openDuel, duelKinds, ghostParse, ghostInit, ghostUpdate, recEnd, dfxEnd, tierBadge, liveTick,
-      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf, ringCheck, cosCode, cosParse, drawGhost, ctx, parseTokens, recNew, buildSamples,
+      COS, cosWorn, cosEquip, cosNews, cosPreview, renderCos, drawCos, Perf, ringCheck, cosCode, cosParse, drawGhost, ctx, parseTokens, recNew, buildSamples, RINGS, ringsCheck, ringsTick, RingsSrc, ringsMine, DIRS, slowK, slowStart, appleEvent, swipeMove, swipeStart, T, Demo, demoRun, hunterStepSmart, snVision, snSpeed, snSkill,
       get L() { return L; },
       get R() { return R; },
       force(...kinds) { G.force.push(...kinds); },
